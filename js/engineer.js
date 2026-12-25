@@ -1,6 +1,6 @@
 // The voice in your ear. What they tell you, and how, depends on who they are and how much they trust you.
 import { COMPOUNDS } from './design.js';
-const pick = a => a[Math.random() * a.length | 0], T1 = t => t < 1.05 ? Math.max(1, Math.round(t * 10)) + (Math.round(t * 10) === 1 ? ' tenth' : ' tenths') : t.toFixed(1) + ' seconds', tyre = c => COMPOUNDS[c].name.toLowerCase() + (c === 'I' ? 'mediates' : 's');
+const pick = a => a[Math.random() * a.length | 0], T1 = t => t < 1.05 ? Math.max(1, Math.round(t * 10)) + (Math.round(t * 10) < 2 ? ' tenth' : ' tenths') : t.toFixed(1) + ' seconds', tyre = c => COMPOUNDS[c].name.toLowerCase() + (c === 'I' ? 'mediates' : 's');
 export class Engineer {
   constructor() { this.last = ''; }
   begin(R, o) { this.R = R; this.o = o; this.t = 14; this.said = {}; this.adv = null; this.log = { yes: 0, no: 0 }; this.g = {}; this.last = o.trust > 70 ? pick([`Radio check. Good to be with you again.`, `All set here. Let us do this together.`]) : o.trust > 35 ? 'Radio check. All set here.' : 'Radio check.'; }

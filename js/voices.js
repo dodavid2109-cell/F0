@@ -16,22 +16,23 @@ export class Speaker {
   // cut a line into clips we have; null where a word was never recorded
   parse(v, text) {
     const P = pack(v); if (!P.idx) return null; let me = norm(this.me), known = !!me; const N = w => { const q = packs['n/' + v + w[0]]; return q?.idx && q.has(w) ? q : null; }; for (const w of me.split(' ')) if (!N(w) && !P.has(w)) known = false; let t = ' ' + norm(text); if (me && !known) t = t.split(me).join('our driver');
+    { const c = this.cut(t.trim(), P, N); if (c) return c; } // the whole thing if we can, else the sentences we have
     const out = []; for (const s of t.match(/[^.!?]+(?:[.!?]+(?=\s|$)|\.(?=\d)[^.!?]*)*[.!?]*/g) || []) { const c = this.cut(s.trim(), P, N); if (c) out.push(...c, { gap: .20 }); } return out.length ? out : null;
   }
   cut(s, P, N) {
     const L = s.length, best = new Array(L + 1).fill(null); best[L] = { cost: 0 };
     for (let i = L - 1; i >= 0; i--) {
       const ch = s[i], see = (len, cost, clips) => { const r = best[i + len]; if (r && (!best[i] || r.cost + cost < best[i].cost)) best[i] = { cost: r.cost + cost, clips, next: i + len }; };
-      if (ch === ' ') { see(1, 0, []); continue; } if (/[,;:]/.test(ch)) see(1, .3, [{ gap: .10 }]); if (/[.!?]/.test(ch)) see(1, .3, []); if (i && AN.test(ch) && AN.test(s[i - 1]) && !/\s/.test(s[i - 1])) continue;
+      if (ch === ' ') { see(1, 0, []); continue; } if (/[,;:]/.test(ch)) see(1, .3, [{ gap: .10 }]); if (/[.!?]/.test(ch)) see(1, .3, i < L - 1 ? [{ gap: .16 }] : []); if (i && AN.test(ch) && AN.test(s[i - 1]) && !/\s/.test(s[i - 1])) continue;
       const end = j => j >= L || !AN.test(s[j]) || !AN.test(s[j - 1]), stop = j => /[.!?]/.test(s[j] || '') && !/\d/.test(s[j + 1] || '');
-      for (const k of P.first.get(s.slice(i, i + 2)) || []) { if (k.startsWith('point') && /\d/.test(k)) continue; const b = k.replace(/[.!?]$/, ''), cl = b !== k; if (s.startsWith(k, i) && end(i + k.length)) see(k.length, 1, [{ p: P, k }]); else if (cl && s.startsWith(b, i) && stop(i + b.length)) see(b.length + 1, 1, [{ p: P, k }]); }
+      for (const k of P.first.get(s.slice(i, i + 2)) || []) { if (k.startsWith('point') && /\d/.test(k)) continue; const b = k.replace(/[.!?]$/, ''), cl = b !== k; if (s.startsWith(k, i) && end(i + k.length)) see(k.length, 1, [{ p: P, k }]); else if (cl && s.startsWith(b, i) && stop(i + b.length)) see(b.length + 1, 1, i + b.length + 1 < L ? [{ p: P, k }, { gap: .16 }] : [{ p: P, k }]); }
       const w = s.slice(i).match(/^[a-zÀ-ɏ]+(?:'[a-z]+)?/)?.[0]?.replace(/'s$/, ''); if (w) { const q = N(w); if (q) { if (stop(i + w.length) && q.has(w + '.')) see(w.length + 1, 1.2, [{ p: q, k: w + '.' }]); see(w.length, 1.2, [{ p: q, k: w }]); } }
       const m = s.slice(i).match(/^(p ?)?(\d+)(?:\.(\d+))?/); if (m) { const f = stop(i + m[0].length), c = this.number(P, m, f); if (c) see(m[0].length + (f ? 1 : 0), 1.1, c); }
     }
     if (!best[0]) return null; const o = []; for (let i = 0; i < L; i = best[i].next) o.push(...best[i].clips); return o;
   }
   number(P, m, fin) { const o = [], add = k => { if (!P.has(k)) return false; o.push({ p: P, k }); return true; }, dot = fin ? '.' : ''; let n = +m[2]; if (m[1]) return add('p' + n + dot) || add('p' + n) ? o : null; const last = m[3] == null; if (m[2].length === 2 && m[2][0] === '0' && !add('oh')) return null;
-    if (n >= 1000) { if (!add(['', 'one', 'two', 'three'][Math.floor(n / 1000)] + ' thousand')) return null; n %= 1000; if (!n) return o; } if (n > 100) { const h = ['', 'one', 'two', 'three'][Math.floor(n / 100)] + ' hundred'; n %= 100; if (!n) return add(h + (last ? dot : '')) || add(h) ? o : null; if (!add(h + ' and')) return null; } if (!(last && fin && add(n + '.')) && !add(String(n))) return null;
+    if (n >= 1000) { if (!add(['', 'one', 'two', 'three'][Math.floor(n / 1000)] + ' thousand')) return null; n %= 1000; if (!n) return o; } if (n > 100) { const h = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'][Math.floor(n / 100)] + ' hundred'; n %= 100; if (!n) return add(h + (last ? dot : '')) || add(h) ? o : null; if (!add(h + ' and')) return null; } if (!(last && fin && add(n + '.')) && !add(String(n))) return null;
     if (!last) [...m[3]].forEach((d, i) => { const z = fin && i === m[3].length - 1; i ? add(d) : z && add('point' + d + '.') || add('point' + d); }); return o; }
   bus(v) { const c = this.snd.c; this.buses ||= {}; if (this.buses[v]) return this.buses[v]; const g = c.createGain(), F = (type, f, q, db) => { const b = c.createBiquadFilter(); b.type = type; b.frequency.value = f; if (q) b.Q.value = q; if (db) b.gain.value = db; return b; }, cp = c.createDynamicsCompressor(); cp.threshold.value = -22; cp.ratio.value = 4; cp.attack.value = .004; cp.release.value = .16; let chain;
     if (v === 'E' || v === 'G') { const w = c.createWaveShaper(), k = new Float32Array(512); for (let i = 0; i < 512; i++) k[i] = Math.tanh((i / 256 - 1) * 2.6); w.curve = k; chain = [F('highpass', 420, .8), F('lowpass', 3100, .9), w, F('peaking', 1700, 1, 4), cp]; } else chain = [F('highpass', 85), F('peaking', 240, .9, -2), F('peaking', 3300, .8, 3.5), cp];
