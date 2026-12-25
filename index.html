@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Formula0</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="Design a car, tune it and race it. A 3D open-wheel racing game with 48 circuits, a living championship and a career that remembers what you did.">
+<link rel="canonical" href="https://f-zero.daviddavid.world/">
+<meta property="og:type" content="website"><meta property="og:title" content="Formula0"><meta property="og:description" content="Design it. Tune it. Race it."><meta property="og:url" content="https://f-zero.daviddavid.world/"><meta property="og:image" content="https://f-zero.daviddavid.world/icons/share.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#e3e6e4"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Formula0"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png" type="image/png"><link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preload" href="fonts/michroma.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+<link rel="modulepreload" href="lib/three.module.min.js"><link rel="modulepreload" href="lib/three.core.min.js">
+</head><body class="menu">
+<div id="back" aria-hidden="true"><span></span></div>
+<canvas id="view" aria-label="3D view"></canvas>
+
+<main id="menu" hidden>
+  <header><b class="mark">FORMULA<i>0</i></b><span id="crumb"></span><button id="gear" class="round" aria-label="Settings"><svg viewBox="0 0 20 20"><path d="M3 6h14M3 14h14"/><circle cx="7" cy="6" r="2.2"/><circle cx="13" cy="14" r="2.2"/></svg></button></header>
+  <div id="spec"></div>
+  <div id="grab" hidden><button aria-label="Drag to shape this part"></button><span></span></div>
+  <div id="viewsw" class="tabs" hidden></div>
+  <section id="dock"><div id="held"><span id="heldt"></span><button id="gquit">Quit race</button></div><div id="sub" class="tabs"></div><div id="strip"></div></section>
+  <footer><nav id="tabs" class="tabs"></nav><button id="gorace" class="cut">Race</button></footer>
+</main>
+
+<section id="front" hidden></section>
+<section id="brief" hidden></section>
+<section id="editor" hidden></section>
+<section id="press" hidden></section>
+
+<div id="hud" hidden>
+  <div id="tags" aria-hidden="true"></div>
+  <div id="place"><b id="hpos">6</b><div><span id="hlap"></span><span id="hinfo"></span></div></div>
+  <ol id="tower"></ol>
+  <div id="stop" hidden><b>0.0</b><span></span></div>
+  <div id="flag" hidden><b></b><span></span></div>
+  <canvas id="map" width="240" height="240"></canvas>
+  <div id="keys"><button id="bwall" aria-label="Pit wall"><svg id="mini" viewBox="0 0 34 62"></svg><span>Pit wall</span></button><button id="bcam" class="round" aria-label="Change camera"><svg viewBox="0 0 20 20"><path d="M2 6h10v8H2zM12 9l6-3v8l-6-3"/></svg></button><button id="bpause" class="round" aria-label="Pause"><svg viewBox="0 0 20 20"><path d="M7 4v12M13 4v12"/></svg></button></div>
+  <div id="note"></div><div id="big"></div>
+  <div id="lights" hidden aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <div id="coach" role="status" hidden></div>
+  <i class="side" id="sideL"></i><i class="side" id="sideR"></i>
+  <div id="dash">
+    <canvas id="gau" width="760" height="284" aria-hidden="true"></canvas>
+    <p id="rival"><span id="deltal">ahead</span> <b id="deltan">0.0</b></p>
+    <div id="plate"><div id="leds"></div><div class="mid"><span><b id="kmh">0</b><small>km/h</small></span><b id="gearn">N</b></div></div>
+    <div class="lamps l"><span id="lbo">Boost</span><span id="lre">Recharge</span></div><div class="lamps r"><span id="lsm">Straight</span><span id="lot">Overtake</span></div>
+    <i id="batt"><i id="bfill"></i></i>
+  </div>
+  <div id="touch">
+    <div id="steer"><div id="slide"><u></u><i></i></div><div id="stick"><svg viewBox="0 0 100 100"><path d="M50 8l7 9H43zM50 92l7-9H43zM8 50l9-7v14zM92 50l-9-7v14z"/></svg><i></i></div><div id="pad"><button data-k="up"><svg viewBox="0 0 20 20"><path d="M4 13l6-6 6 6"/></svg></button><button data-k="left"><svg viewBox="0 0 20 20"><path d="M13 4l-6 6 6 6"/></svg></button><button data-k="right"><svg viewBox="0 0 20 20"><path d="M7 4l6 6-6 6"/></svg></button><button data-k="down"><svg viewBox="0 0 20 20"><path d="M4 7l6 6 6-6"/></svg></button></div></div>
+    <button id="gdn" class="paddle" aria-label="Gear down"><svg viewBox="0 0 20 20"><path d="M4 10h12"/></svg></button><button id="gup" class="paddle" aria-label="Gear up"><svg viewBox="0 0 20 20"><path d="M4 10h12M10 4v12"/></svg></button>
+    <button id="boost" aria-label="Boost"><span id="btxt">Boost</span></button>
+    <div id="brk" class="pedal" role="button" aria-label="Brake"><i></i><span>Brake</span></div><div id="gas" class="pedal" role="button" aria-label="Gas"><i></i><span>Gas</span></div>
+  </div>
+</div>
+<div id="wall" hidden></div>
+<div id="modal" hidden><div id="sheet"></div></div>
+<div id="load"><b class="mark">FORMULA<i>0</i></b><div class="big0" aria-hidden="true">0</div><p><span id="loadmsg">Warming the tires</span><em id="loadn"></em></p><div class="bar"><i id="loadbar"></i></div></div>
+<noscript>Formula0 needs JavaScript and WebGL 2.</noscript>
+<script type="module" src="js/main.js"></script>
+<script>if("serviceWorker"in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body></html>
