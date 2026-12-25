@@ -33,7 +33,7 @@ const shrink = g => { const p = g.attributes.position; for (let i = 0; i < p.cou
 // ---------- paint ----------
 const GLSL = `
 uniform vec3 uBase,uSecond,uAccent; uniform float uPattern,uFinish,uCrOn; uniform sampler2D uDecal,uCrest;
-varying vec3 vO; varying float vA; varying vec3 vON; varying float vK; varying vec3 vRW; varying vec3 vRN; uniform mediump sampler3D uAir; uniform float uAirOn; uniform vec3 uAMin,uASize;
+varying vec3 vO; varying float vA; varying vec3 vON; varying float vK; varying vec3 vRW; varying vec3 vRN; uniform highp sampler3D uAir; uniform float uAirOn,uDim; uniform vec3 uAMin,uASize;
 ${RAMP}
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 vec3 shards(vec2 p){vec2 i=floor(p),f=fract(p);float m=9.,m2=9.;float id=0.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(x,y);vec2 o=vec2(h21(i+g),h21(i+g+7.7));float d=length(g+o-f);if(d<m){m2=m;m=d;id=h21(i+g+3.1);}else if(d<m2)m2=d;}return vec3(m,m2-m,id);}
@@ -60,7 +60,7 @@ export function decalTexture(number, name, col = '#fff', edge = 'rgba(0,0,0,.65)
 function paintMaterial(hi) {
   const m = hi ? new THREE.MeshPhysicalMaterial({ clearcoat: 1, clearcoatRoughness: .06 }) : new THREE.MeshStandardMaterial();
   m.side = THREE.DoubleSide;
-  m.userData.u = { uBase: { value: new THREE.Color() }, uSecond: { value: new THREE.Color() }, uAccent: { value: new THREE.Color() }, uPattern: { value: 0 }, uFinish: { value: 1 }, uDecal: { value: null }, uCrest: { value: null }, uCrOn: { value: 0 }, uAir: { value: null }, uAirOn: { value: 0 }, uAMin: { value: new THREE.Vector3() }, uASize: { value: new THREE.Vector3(1, 1, 1) } };
+  m.userData.u = { uBase: { value: new THREE.Color() }, uSecond: { value: new THREE.Color() }, uAccent: { value: new THREE.Color() }, uPattern: { value: 0 }, uFinish: { value: 1 }, uDecal: { value: null }, uCrest: { value: null }, uCrOn: { value: 0 }, uAir: { value: null }, uAirOn: { value: 0 }, uDim: { value: 1 }, uAMin: { value: new THREE.Vector3() }, uASize: { value: new THREE.Vector3(1, 1, 1) } };
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, m.userData.u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float kind,ao;varying float vA;varying vec3 vO;varying vec3 vON;varying float vK;varying vec3 vRW;varying vec3 vRN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvO=position;vO.z=position.z<-1.1?position.z-.2:position.z<-.3?-1.3+(position.z+1.1)/.8:position.z<.75?position.z:position.z<1.13?.75+(position.z-.75)/.76:position.z+.12;vON=normal;vK=kind;vA=ao;vRW=(modelMatrix*vec4(position,1.)).xyz;vRN=mat3(modelMatrix)*normal;');
@@ -88,7 +88,7 @@ function paintMaterial(hi) {
       vec2 w=vO.zy*150.+vO.x*100.;float tw=mix(mod(floor(w.x)+floor(w.y),2.),.5,smoothstep(.35,.9,max(fwidth(w.x),fwidth(w.y))));
       if(vK<.5){float a=fwidth(vO.z)+.0008,seam=0.;seam=max(seam,1.-smoothstep(.0014,.0014+a,abs(vO.z-1.62)));seam=max(seam,(1.-smoothstep(.0014,.0014+a,abs(vO.z+.62)))*step(.45,vO.y));seam=max(seam,(1.-smoothstep(.0014,.0014+a,abs(vO.z-.98+ax*.35)))*step(.34,ax));float b=fwidth(vO.y)+.0008;seam=max(seam,(1.-smoothstep(.0014,.0014+b,abs(vO.y-.47-.05*vO.z)))*step(vO.z,-.2)*step(-1.5,vO.z)*step(.2,ax));col*=1.-.55*seam;if(abs(vON.z)>.93&&vO.y>.80&&ax<.10&&vO.z<.2)col=vec3(.004);}
       col=mix(col,vec3(.014)+.012*tw,carbon);col*=mix(1.,vA,.55);
-      if(uAirOn>.01){vec3 q=vRW+normalize(vRN)*.075*(gl_FrontFacing?1.:-1.);q.x=abs(q.x);float cp=texture(uAir,(q-uAMin)/uASize).r;col=mix(col,cpCol(cp-.05),uAirOn);carbon=mix(carbon,0.,uAirOn);}
+      if(uAirOn>.01){vec3 q=vRW+normalize(vRN)*.040*(gl_FrontFacing?1.:-1.);vec3 qn=normalize(vRN),ta=normalize(abs(qn.y)>.8?cross(qn,vec3(1.,0.,0.)):cross(qn,vec3(0.,1.,0.)))*.035,tb=cross(qn,ta);vec3 q0=q;float cp=0.;for(int i=0;i<5;i++){q=q0+(i==1?ta:i==2?-ta:i==3?tb:i==4?-tb:vec3(0.));q.x=abs(q.x);cp+=texture(uAir,(q-uAMin)/uASize).r*.2;}col=mix(col,cpBand(cp-.02,length(fwidth(vRW)))*uDim,uAirOn);carbon=mix(carbon,0.,uAirOn);}
       diffuseColor.rgb=col;`)
       .replace('#include <aomap_fragment>', 'float aoK=mix(1.,vA,1.-uAirOn);reflectedLight.indirectDiffuse*=aoK;reflectedLight.indirectSpecular*=mix(.25,1.,aoK*aoK);\n#ifdef USE_CLEARCOAT\nclearcoatSpecularIndirect*=mix(.2,1.,aoK*aoK);\n#endif')
       .replace('#include <roughnessmap_fragment>', `float roughnessFactor=uFinish<.5?.62:(uFinish<1.5?.30:(uFinish<2.5?.34:.10));roughnessFactor=mix(roughnessFactor,.46+.10*fract((floor(vO.z*90.)+floor(vO.y*90.))*.5),carbon);`)
@@ -99,15 +99,16 @@ function paintMaterial(hi) {
 }
 export function wheelMaterial() {
   const m = new THREE.MeshStandardMaterial({ roughness: .8 });
-  m.userData.u = { uRim: { value: new THREE.Color('#222') }, uComp: { value: new THREE.Color('#f3c21b') }, uHeat: { value: 0 }, uWear: { value: 0 } };
+  m.userData.u = { uRim: { value: new THREE.Color('#222') }, uComp: { value: new THREE.Color('#f3c21b') }, uHeat: { value: 0 }, uWear: { value: 0 }, uAir: { value: null }, uAirOn: { value: 0 }, uAMin: { value: new THREE.Vector3() }, uASize: { value: new THREE.Vector3(1, 1, 1) } };
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, m.userData.u);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vO;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvO=position;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vO;uniform vec3 uRim,uComp;uniform float uHeat,uWear;')
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vO;varying vec3 vRW;varying vec3 vRN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvO=position;vRW=(modelMatrix*vec4(position,1.)).xyz;vRN=mat3(modelMatrix)*normal;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vO;varying vec3 vRW;varying vec3 vRN;uniform vec3 uRim,uComp;uniform float uHeat,uWear;uniform highp sampler3D uAir;uniform float uAirOn;uniform vec3 uAMin,uASize;' + RAMP)
       .replace('#include <map_fragment>', `float r=length(vO.yz),an=atan(vO.y,vO.z);vec3 col=vec3(.022);float rim=1.-smoothstep(.236,.242,r);
         float sp=smoothstep(.75,.85,abs(sin(an*5.)));col=mix(col,mix(uRim,uRim*.35,sp*step(.07,r)*step(r,.2)),rim);
         if(vO.x>.05){float b=smoothstep(.262,.267,r)-smoothstep(.292,.297,r);float g=step(.35,abs(sin(an*1.5+.4)));col=mix(col,uComp,b*g*.92);}
         if(abs(vO.x)<.2&&r>.335)col=mix(vec3(.028),vec3(.055),uWear);
+        if(uAirOn>.01){vec3 q=vRW+normalize(vRN)*.05;q.x=abs(q.x);float cp=texture(uAir,(q-uAMin)/uASize).r;vec3 k=cpBand(cp,length(fwidth(vRW)));float s=smoothstep(.04,.40,abs(cp-.5)*2.5);col=mix(col,k*mix(.10,.85,s),uAirOn*mix(.92,.35,rim));}
         diffuseColor.rgb=col;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.86,.35,rim);')
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=vec3(1.,.16,.02)*uHeat*rim*smoothstep(.06,.13,r)*(.35+.65*sp);');

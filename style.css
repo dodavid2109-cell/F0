@@ -135,3 +135,11 @@ body.in-cab #dash{visibility:hidden}
 
 .mug{display:inline-block;width:38px;height:38px;border-radius:50%;background:var(--soft,#dfe3e2) url(heads/faces.webp) 0 0/700% 600%;vertical-align:middle;margin-right:9px}.mugs{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:10px;margin-top:16px}.mugs button{aspect-ratio:1;border-radius:12px;overflow:hidden;padding:0;display:grid;place-items:center;font-size:13px;line-height:1.25;border:1px solid var(--hair)}.mugs .mug{width:100%;height:100%;margin:0;border-radius:0}.mugs [aria-pressed=true]{box-shadow:0 0 0 3px var(--acc);border-color:transparent}
 .sws button.orig,.swrow .sws button.orig{width:auto;padding:0 12px;font-size:13px;background:none}
+/* the wind tunnel goes dark so the air can glow */
+body.menu:before{content:"";position:fixed;inset:0;background:radial-gradient(120% 80% at 62% 38%,#1b2126,#0d1013 62%,#090b0d);opacity:0;transition:opacity .45s;pointer-events:none}body.tunnel:before{opacity:1}
+body.tunnel{--bg:#0d1013;--ink:#eef2f3;--dim:#939ca1;--hair:rgba(255,255,255,.17);color-scheme:dark}body.tunnel #back span{color:#20272c}body.tunnel #menu .round,body.tunnel #menu .cut{color:#0d0e10}body.tunnel #menu .cut.alt{color:var(--ink)}body.tunnel #grab button{background:rgba(10,12,14,.35)}body.tunnel #grab span{text-shadow:0 1px 6px #000}
+#airkey{position:absolute;left:calc(var(--sl) + var(--px));bottom:calc(var(--sb) + 309px);display:flex;align-items:center;gap:8px;font-size:12.5px;line-height:1;color:var(--dim)}#airkey i{width:64px;height:5px;background:linear-gradient(90deg,#1a1adb,#299efa 28%,#ccd6db 50%,#ffa829 72%,#f21208)}#airkey em{font-style:normal;color:var(--ink);margin-left:8px}
+#viewsw{z-index:1}#viewsw .was{color:var(--acc);font-weight:600}
+@media(orientation:portrait){#airkey{bottom:calc(var(--sb) + 384px)}}
+@media(orientation:landscape) and (min-height:501px) and (max-height:760px){#spec{display:grid;grid-template-columns:auto auto;gap:16px 26px}}
+@media(orientation:landscape) and (max-height:500px){#airkey{bottom:calc(var(--sb) + 214px)}}
