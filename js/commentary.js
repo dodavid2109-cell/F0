@@ -4,6 +4,7 @@ import { aeroOf } from './sim.js';
 const pick = a => a[Math.random() * a.length | 0], ord = n => ['zeroth', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth', 'thirteenth', 'fourteenth', 'fifteenth', 'sixteenth', 'seventeenth', 'eighteenth', 'nineteenth', 'twentieth'][n] || n + 'th', cap = s => s[0].toUpperCase() + s.slice(1);
 const tyre = c => COMPOUNDS[c].name.toLowerCase() + (c === 'I' ? 'mediates' : c === 'W' ? 's' : 's'), secs = t => t < .15 ? 'a tenth' : t < 1.05 ? Math.round(t * 10) + ' tenths' : t.toFixed(1) + ' seconds', lapT = t => { const m = Math.floor(t / 60), s = (t - m * 60).toFixed(1); return m ? m + ' ' + (s < 10 ? '0' : '') + s : s; };
 const num = n => ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'][n] || String(n), nth = (n, w) => num(n) + ' ' + w + (n === 1 ? '' : 's');
+export const ordWord = ord;
 export const CAST = { F: { name: 'Folake Adeyemi', role: 'Lead commentator', voice: 'glassy', pitch: 1.12, rate: 1.16 }, R: { name: 'Rory Blake', role: 'Analyst', voice: 'rounded', pitch: .86, rate: 1.12 }, E: { name: 'Race engineer', role: 'On your radio', voice: 'buttery', pitch: .95, rate: 1.1 } };
 export class Booth {
   constructor(o) { this.o = o; this.q = []; this.said = new Map(); this.quiet = 0; this.busy = false; this.mode = 'voice'; this.mic = o.mic; }

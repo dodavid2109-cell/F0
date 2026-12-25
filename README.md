@@ -21,7 +21,7 @@ Then go to http://localhost:8000. Opening `index.html` directly will not work, b
 | Folder | What it holds |
 | --- | --- |
 | `js/` | The game. `main.js` runs it, `sim.js` is the physics and race rules, `life.js` is the career |
-| `heads/` | Driver faces, one small file each |
+| `heads/`, `bodies/` | Driver faces, outfits and recorded movement, one small file each |
 | `voice/` | Recorded clips for the commentators and race engineers |
 | `models/` | Safety car and marshals |
 | `tex/` | Skies, ground, leaves and buildings |

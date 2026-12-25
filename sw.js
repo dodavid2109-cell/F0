@@ -1,5 +1,5 @@
 // Keeps the big files on the device so the game opens quickly and works offline. Code is always checked for a newer version first.
-const BIG = 'f0-assets-1', CODE = 'f0-code-1';
+const BIG = 'f0-assets-2', CODE = 'f0-code-2';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('f0-') && k !== BIG && k !== CODE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
