@@ -1,7 +1,7 @@
 // Bodies, clothes and movement from the Microsoft Rocketbox library (MIT): real skeletons, photographed fabric, motion captured idles.
 import * as THREE from 'three';
-import { RIG } from './rig.js';
-export { RIG };
+import { RIG, BONES, PARENT } from './rig.js';
+export { RIG, BONES, PARENT };
 export const WARD = { m: ['Race suit', 'T-shirt', 'Track jacket', 'Shirt', 'Hoodie', 'Denim jacket'], f: ['Race suit', 'T-shirt', 'Leather jacket', 'Blazer', 'Hoodie', 'Tank top'] };
 const cache = {}, ready = {}, pad = x => x + (4 - x % 4) % 4, get = async f => { const r = await fetch(new URL('../bodies/' + f + '.bin', import.meta.url)); if (!r.ok) throw Error('no ' + f); const B = await r.arrayBuffer(), n = new DataView(B).getUint32(0, true); return [B, JSON.parse(new TextDecoder().decode(new Uint8Array(B, 4, n))), 4 + n]; };
 const pic = async (u, srgb) => { const b = new Blob([u.slice()], { type: 'image/webp' }); let im; try { im = await createImageBitmap(b); } catch { im = new Image(); im.src = URL.createObjectURL(b); await im.decode(); } const t = new THREE.Texture(im); t.flipY = false; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.needsUpdate = true; return t; };

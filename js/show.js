@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { trophy } from './trophy.js';
 import { Person } from './people.js';
 import { flag } from './cast.js';
-import { clamp, lerp, sm } from './car.js';
+import { clamp, lerp } from './car.js';
 const V3 = THREE.Vector3, st = o => new THREE.MeshStandardMaterial(o), HZ = 20;
 export class Tape { // the last few seconds of everyone, and the clips worth keeping
   constructor() { this.F = []; this.clips = []; this.acc = 0; this.wait = null; }

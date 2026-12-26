@@ -1,25 +1,23 @@
 // The car: geometry you can reshape, paint made in the shader, wheels, moving flaps.
 // Car space: +Z is forward, +Y is up, +X is the driver's left. Units are metres.
 import * as THREE from 'three';
-import { MODELS } from './models.js';
 import { COMPOUNDS } from './design.js';
 import { RAMP } from './aero.js';
 import { makeHelmet, dressHelmet } from './people.js';
 import { Cockpit } from './cockpit.js';
-import { SHADE } from './shade.js';
 
-const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+// Body, wheels and road cars live in one zipped file: differences between neighbors, low bytes first, then high bytes.
+const [HEAD, BIN, AT] = await (async () => {
+  for (let n = 0; ; n++) try { const r = await fetch(new URL('../models/car.bin', import.meta.url)); if (!r.ok) throw r.status; const b = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), l = new DataView(b).getUint32(0, true); return [JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, l))), new Uint8Array(b), 4 + l]; } catch (e) { if (n > 3) throw e; await new Promise(r => setTimeout(r, 700 * (n + 1))); }
+})();
 export function unpack(name) {
-  const m = MODELS[name], q = new Int16Array(bytes(m.p).buffer), n8 = new Int8Array(bytes(m.n).buffer);
-  const p = new Float32Array(q.length), n = new Float32Array(q.length);
-  for (let i = 0; i < q.length; i++) { p[i] = q[i] * m.s; n[i] = n8[i] / 127; }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(p, 3));
-  g.setAttribute('normal', new THREE.BufferAttribute(n, 3));
-  g.setIndex(new THREE.BufferAttribute(new Uint16Array(bytes(m.i).buffer), 1));
-  if (m.m) g.setAttribute('mat', new THREE.BufferAttribute(new Float32Array(bytes(m.m)), 1));
+  const m = HEAD[name], c = m.c, k3 = c * 3, u16 = (at, n, k, out, f) => { let q = AT + at; for (let z = 0; z < k; z++) { let v = 0; for (let i = z; i < n; i += k, q++) { const d = BIN[q] | BIN[q + n] << 8; v = v + (d >> 1 ^ -(d & 1)) & 65535; out[i] = f(v); } } return out; };
+  const P = u16(m.p, k3, 3, new Float32Array(k3), v => (v << 16 >> 16) * m.s), N = new Float32Array(k3); { let q = AT + m.n; for (let z = 0; z < 3; z++) { let v = 0; for (let i = z; i < k3; i += 3) { v = v + BIN[q++] & 255; N[i] = (v << 24 >> 24) / 127; } } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setIndex(new THREE.BufferAttribute(u16(m.x, m.i, 1, new Uint16Array(m.i), v => v), 1)); if (m.m != null) g.setAttribute('mat', new THREE.BufferAttribute(Float32Array.from(BIN.subarray(AT + m.m, AT + m.m + c)), 1));
   return g;
 }
+// a soft-edged box on a small canvas. Drawn as the shadow of something off the edge, because Safari has no blur filter
+export function soft(w, h, r, blur, color, taper) { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.shadowColor = color; x.shadowBlur = blur * 2; x.shadowOffsetX = w * 3; x.fillStyle = '#000'; x.beginPath(); if (taper) x.ellipse(r[0] + r[2] / 2 - w * 3, r[1] + r[3] / 2, r[2] / 2, r[3] / 2, 0, 0, 7); else x.rect(r[0] - w * 3, r[1], r[2], r[3]); x.fill(); if (taper) { x.shadowColor = 'transparent'; x.globalCompositeOperation = 'destination-in'; const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#000'); g.addColorStop(1, 'transparent'); x.fillStyle = g; x.fillRect(0, 0, w, h); } return new THREE.CanvasTexture(c); }
 const cache = {};
 const geo = n => cache[n] ||= unpack(n);
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -179,7 +177,7 @@ function buildRear(d, hi) {
 function buildFlap(d, hi) { // the moving element, pivoting at its nose
   const M = new Mesher(), S = .485; M.grid(hi ? 20 : 6, hi ? 16 : 6, (u, v) => { const f = foil(v, .19, 0, .1); return [lerp(-S, S, u), f[0] - .05 * (1 - (2 * u - 1) ** 4), f[1]]; }, 2); return M.geo();
 }
-const SHADE_N = bytes(SHADE).length;
+const SHADE = new Uint8Array(HEAD.shade.n); for (let i = 0, v = 0, q = AT + HEAD.shade.p; i < SHADE.length; i++) SHADE[i] = v = v + BIN[q + i] & 255; // how much light reaches each point of the bodywork
 function morphBody(src, d) {
   const g = src.clone(), p = g.attributes.position, w = (d.pods - .5) * .16, up = (d.pods - .5) * .05, cool = (d.cooling - .5);
   for (let i = 0; i < p.count; i++) {
@@ -189,13 +187,13 @@ function morphBody(src, d) {
     if (y < .21 && a > .45) y += (d.floor - .6) * .06 * sm(.45, .7, a) * sm(-1.6, -1, z);
     p.setXYZ(i, x, y, W(z));
   }
-  if (!g.attributes.ao) { const b = p.count === SHADE_N ? bytes(SHADE) : null, a = new Float32Array(p.count).fill(1); if (b) for (let i = 0; i < p.count; i++) a[i] = b[i] / 255; g.setAttribute('ao', new THREE.BufferAttribute(a, 1)); }
+  if (!g.attributes.ao) { const b = p.count === SHADE.length ? SHADE : null, a = new Float32Array(p.count).fill(1); if (b) for (let i = 0; i < p.count; i++) a[i] = b[i] / 255; g.setAttribute('ao', new THREE.BufferAttribute(a, 1)); }
   if (!g.attributes.kind) g.setAttribute('kind', new THREE.BufferAttribute(new Float32Array(p.count), 1));
   return g;
 }
 const lum = c => { const k = new THREE.Color(c); return k.r * .2126 + k.g * .7152 + k.b * .0722; };
 let blob;
-const blobTex = () => { if (blob) return blob; const c = document.createElement('canvas'); c.width = 64; c.height = 128; const x = c.getContext('2d'); x.filter = 'blur(7px)'; x.fillStyle = '#000'; x.fillRect(14, 14, 36, 100); return blob = new THREE.CanvasTexture(c); };
+const blobTex = () => { if (blob) return blob; return blob = soft(64, 128, [14, 14, 36, 100], 7, '#000'); };
 
 export const AXLE = { fz: 1.802, rz: -1.599, fx: .765, rx: .715, y: .362 };
 export class Car {
@@ -235,5 +233,5 @@ export class Car {
   wheel(spin, steer, heat = 0) { for (const w of this.wheels) { w.w.rotation.x = spin; if (w.a === 'f') w.piv.rotation.y = steer; } this.wmat.userData.u.uHeat.value = heat; }
   attitude(pitch, roll, bump) { this.body.rotation.x = this.basePitch + pitch; this.body.rotation.z = roll; this.body.position.y = this.baseY + bump; }
 }
-let gl; const blobGlow = () => { if (gl) return gl; const c = document.createElement('canvas'); c.width = 64; c.height = 128; const x = c.getContext('2d'); x.filter = 'blur(12px)'; x.fillStyle = '#fff'; x.fillRect(16, 20, 32, 88); return gl = new THREE.CanvasTexture(c); };
+let gl; const blobGlow = () => { if (gl) return gl; return gl = soft(64, 128, [16, 20, 32, 88], 12, '#fff'); };
 export { geo, sm, lerp, clamp };

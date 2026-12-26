@@ -1,10 +1,9 @@
 // How a body holds itself. Hands are asked to put a palm somewhere, facing something; joints have limits, elbows look for
 // room, muscles take time, and the hips keep the weight over the feet. Joint ranges and segment weights are measured human values.
 import * as THREE from 'three';
-import { HUMAN as H } from './human.js';
 import { Person } from './people.js';
-import { motionNow } from './bodies.js';
-const V3 = THREE.Vector3, Q4 = THREE.Quaternion, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t, D = Math.PI / 180, ID = Object.fromEntries(H.bones.map((n, i) => [n, i]));
+import { motionNow, BONES } from './bodies.js';
+const V3 = THREE.Vector3, Q4 = THREE.Quaternion, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t, D = Math.PI / 180, ID = Object.fromEntries(BONES.map((n, i) => [n, i]));
 const LIM = { sup: 82 * D, pro: 78 * D, flex: 58 * D, ext: 52 * D, rad: 20 * D, uln: 32 * D, clav: 22 * D };
 const PART = [['head', null, .0694, .06], ['spine', 'neck', .4346, .5], ...['L', 'R'].flatMap(s => [['uarm' + s, 'larm' + s, .0271, .577], ['larm' + s, 'hand' + s, .0162, .457], ['hand' + s, 'fina' + s, .0061, .6], ['thigh' + s, 'shin' + s, .1416, .41], ['shin' + s, 'foot' + s, .0433, .446], ['foot' + s, null, .0137, .04]])];
 const ang = (a, b, n) => Math.atan2(new V3().crossVectors(a, b).dot(n), a.dot(b)), flat = (v, n) => v.clone().addScaledVector(n, -v.dot(n));
@@ -63,7 +62,7 @@ Object.assign(Person.prototype, {
     for (let n = first ? 7 : 1; n--;) { place(); const [a, c] = arms(first ? 0 : dt); if (W.cup) { const q = W.cup === 'two' ? a.palm.clone().lerp(c.palm, .5).add(new V3(0, -.050, 0)) : a.palm.clone(); this.hold = [q.x, q.y, q.z, 0, W.cup === 'two' ? 0 : W.cup === 'one' ? .25 : .10]; } const com = this.com = this.mass(W.cup ? { p: new V3(this.hold[0], this.hold[1] + .2, this.hold[2]), m: .055 } : null), ex = side * .076 - com.x, e2 = .028 - com.z, g = first ? .8 : 1 - Math.exp(-dt * 4); this.bal.x = clamp(this.bal.x + ex * g, -.09, .09); this.bal.z = clamp(this.bal.z + e2 * g, -.09, .09); } return this; },
   // recorded movement for the body, with the arms taken over whenever they have something to do
   act(M, t, dt, first, W, free, look, load, hop) {
-    const B = this.B, H2 = H.bones.length, S = this.st, want = M[this.clip] ? this.clip : 'idle'; if (S.now !== want) { S.was = S.now; S.now = want; S.mix = first || !S.was ? 1 : 0; } S.mix = Math.min(1, (S.mix ?? 1) + dt / .5); const q = this.q9 ||= [new Q4(), new Q4(), new Q4()];
+    const B = this.B, H2 = BONES.length, S = this.st, want = M[this.clip] ? this.clip : 'idle'; if (S.now !== want) { S.was = S.now; S.now = want; S.mix = first || !S.was ? 1 : 0; } S.mix = Math.min(1, (S.mix ?? 1) + dt / .5); const q = this.q9 ||= [new Q4(), new Q4(), new Q4()];
     const read = (c, i, out) => { const x = ((t * c.fps) % c.n + c.n) % c.n, f = Math.floor(x), g = (f + 1) % c.n, a = (f * H2 + i) * 4, b = (g * H2 + i) * 4, n = 1 / 32767; q[2].set(c.q[b] * n, c.q[b + 1] * n, c.q[b + 2] * n, c.q[b + 3] * n); return out.set(c.q[a] * n, c.q[a + 1] * n, c.q[a + 2] * n, c.q[a + 3] * n).slerp(q[2], x - f); }, hips = (c, o) => { const x = ((t * c.fps) % c.n + c.n) % c.n, f = Math.floor(x), g = (f + 1) % c.n, u = x - f; return o.set(lerp(c.h[f * 3], c.h[g * 3], u), lerp(c.h[f * 3 + 1], c.h[g * 3 + 1], u), lerp(c.h[f * 3 + 2], c.h[g * 3 + 2], u)); };
     const A = M[S.now], Z = S.mix < 1 && M[S.was], e = S.mix * S.mix * (3 - 2 * S.mix); this.bones.forEach((b, i) => { read(A, i, b.quaternion); if (Z) b.quaternion.slerp(read(Z, i, q[1]), 1 - e); }); const p = hips(A, B.hips.position); if (Z) p.lerp(hips(Z, new V3()), 1 - e); p.y += hop;
     if (look || load) { B.neck.quaternion.multiply(q[0].setFromEuler(new THREE.Euler(look * .35, 0, 0))); B.head.quaternion.multiply(q[0].setFromEuler(new THREE.Euler(look * .65, 0, 0))); B.chest.quaternion.multiply(q[0].setFromEuler(new THREE.Euler(-load * .05, 0, 0))); }

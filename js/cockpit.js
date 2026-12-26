@@ -1,6 +1,7 @@
 // Inside the car: a wheel with a live screen, and your driver's own arms and gloves on it.
 import * as THREE from 'three';
 import { Person } from './people.js';
+import { BONES } from './rig.js';
 const V3 = THREE.Vector3, st = o => new THREE.MeshStandardMaterial(o), clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 export class Cockpit {
   constructor(parent) {
@@ -13,13 +14,14 @@ export class Cockpit {
     const well = new THREE.Mesh(new THREE.PlaneGeometry(.50, .46), new THREE.MeshBasicMaterial({ color: '#060708', side: THREE.DoubleSide })); well.position.set(0, .34, .735); this.root.add(well); // the dark of the footwell
     this.t = 0; this.ang = 0;
   }
-  dress(look) { const L = { ...look, wear: 'none', hair: 0, noHead: 1 }; if (this.p) this.p.set(L); else { this.p = new Person(L); this.root.add(this.p.root); } const p = this.p; p.head.visible = false; p.hat.visible = false; p.collar.visible = true; p.root.scale.setScalar(.90); p.rest(); p.turn('hips', -.62).turn('spine', .05).turn('chest', .12).turn('neck', .36); for (const s of ['L', 'R']) { p.turn('thigh' + s, -.95, 0, 0).turn('shin' + s, .35); } p.root.position.set(0, 0, 0); p.root.updateWorldMatrix(true, true); const h = new V3().setFromMatrixPosition(p.B.head.matrixWorld); this.root.worldToLocal(h); p.root.position.set(-h.x, .585 - h.y, .135 - h.z); this.seat(p); this.hold(0); }
+  dress(look) { const L = { ...look, wear: 'none', noHead: 1, fit: 0 }; if (!this.p) { const p = this.p = new Person(L); p.onset = () => this.sit(); this.root.add(p.root); if (p.body.visible) this.sit(); } else this.p.set(L); }
+  sit() { const p = this.p; p.root.scale.setScalar(.90); p.rest(); p.turn('hips', -.62).turn('spine', .05).turn('chest', .12).turn('neck', .36); for (const s of ['L', 'R']) p.turn('thigh' + s, -.95, 0, 0).turn('shin' + s, .35); p.root.position.set(0, 0, 0); p.root.updateWorldMatrix(true, true); const h = new V3().setFromMatrixPosition(p.B.head.matrixWorld); this.root.worldToLocal(h); p.root.position.set(-h.x, .585 - h.y, .135 - h.z); this.seat(p); this.hold(this.ang); }
   seat(p) { // from the waist down the driver is inside the tub, out of every camera's sight, so that part is left out rather than left to go through the floor
-    this.root.updateWorldMatrix(true, true); const m = p.body, g = m.geometry, I = g.index.array, W = g.attributes.skinIndex, K = g.attributes.skinWeight, v = new V3(), low = p.bn.map(n => /^(hips|thigh|shin|foot)/.test(n)), arm = p.bn.map(n => /arm|hand|fin|thumb/.test(n)), cut = new Uint8Array(W.count), out = [];
+    this.root.updateWorldMatrix(true, true); const m = p.body, g = m.geometry, I = g.index.array, W = g.attributes.skinIndex, K = g.attributes.skinWeight, v = new V3(), low = BONES.map(n => /^(hips|thigh|shin|foot)/.test(n)), arm = BONES.map(n => /arm|hand|fin|thumb/.test(n)), cut = new Uint8Array(W.count), out = [];
     m.skeleton.update(); for (let i = 0; i < cut.length; i++) { let b = 0, w = -1; for (let k = 0; k < 4; k++) { const q = K.getComponent(i, k); if (q > w) { w = q; b = W.getComponent(i, k); } } if (low[b]) cut[i] = 1; else if (!arm[b]) { m.getVertexPosition(i, v); m.localToWorld(v); this.root.worldToLocal(v); if (v.y < .15) cut[i] = 1; } }
     for (let i = 0; i < I.length; i += 3) if (!cut[I[i]] && !cut[I[i + 1]] && !cut[I[i + 2]]) out.push(I[i], I[i + 1], I[i + 2]); g.setIndex(out); }
   hold(a) { // hands ride round with the wheel
-    this.ang = a; this.wheel.rotation.z = a; if (!this.p) return; this.root.updateWorldMatrix(true, true); const f = (x, y, z) => { const v = new V3(x, y, z); this.wheel.localToWorld(v); return this.p.root.worldToLocal(v); }; // the wheel is seen from behind, so the driver's left is its +x turned round
+    this.ang = a; this.wheel.rotation.z = a; if (!this.p?.body.visible) return; this.root.updateWorldMatrix(true, true); const f = (x, y, z) => { const v = new V3(x, y, z); this.wheel.localToWorld(v); return this.p.root.worldToLocal(v); }; // the wheel is seen from behind, so the driver's left is its +x turned round
     this.p.reach('L', f(-.158, -.030, .088), [.9, -.75, -.25], .5, 'wheel').reach('R', f(.158, -.030, .088), [-.9, -.75, -.25], -.5, 'wheel'); }
   screen(d) { // gear, speed, gap, energy
     if (this.k === (this.k = d.gear + '|' + Math.round(d.kmh / 2) + '|' + d.pos + '|' + Math.round(d.batt * 30) + d.flag)) return; const x = this.x; x.fillStyle = d.flag === 'boost' ? '#3a0d05' : '#05070a'; x.fillRect(0, 0, 256, 144); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; x.font = '700 86px Geist,Arial,sans-serif'; x.fillText(d.gear, 128, 62); x.font = '600 30px Geist,Arial,sans-serif'; x.fillStyle = '#e9edf0'; x.fillText(Math.round(d.kmh), 48, 42); x.fillStyle = '#ffd34d'; x.fillText('P' + d.pos, 208, 42); x.font = '500 15px Geist,Arial,sans-serif'; x.fillStyle = '#8a9298'; x.fillText('km/h', 48, 66); x.fillText('L' + d.lap, 208, 66); x.fillStyle = '#1b2127'; x.fillRect(12, 116, 232, 16); x.fillStyle = d.batt > .25 ? '#35e07f' : '#ff4a2a'; x.fillRect(12, 116, 232 * clamp(d.batt, 0, 1), 16); this.tex.needsUpdate = true; }

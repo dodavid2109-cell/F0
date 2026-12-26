@@ -1,8 +1,6 @@
 # Formula0
 
-Design it. Tune it. Race it.
-
-A 3D open-wheel racing game that runs in the browser, on phones and computers. Shape your own car, plan your tires and fuel, then race a full championship on real circuit layouts, with a paddock that remembers what you did.
+A 3D open-wheel racing game that runs in the browser, on phones and computers. Shape your own car, plan your tires and fuel, then race a full championship on real circuit layouts, and spend the days between races in the paddock.
 
 **Play:** https://f-zero.daviddavid.world
 
@@ -24,11 +22,15 @@ Then go to http://localhost:8000. Opening `index.html` directly will not work, b
 | `js/mind.js` | What the paddock learns about you: how you drive, answer and spend your days |
 | `js/asks.js`, `js/room.js` | Press conferences |
 | `js/story.js`, `js/scenes.js`, `js/sets.js` | Days off: the people, the playable scenes and the places |
-| `js/grounds.js`, `js/paddock.js` | The paddock model and its screens |
+| `js/lines.js` | Everything said in those scenes |
+| `js/grounds.js`, `js/site.js`, `js/paddock.js` | The paddock model and its screens |
+| `js/crowd.js` | Crowds of real figures, drawn in a few calls |
+| `js/world.js`, `js/garages.js` | The circuits, the stands and the pit lane |
+| `js/build.js`, `js/vehicles.js` | The small modeling kit behind the buildings and vehicles |
 | `js/book.js` | Records, season by season |
-| `heads/`, `bodies/` | Driver faces, outfits and recorded movement, one small file each |
+| `heads/`, `bodies/` | Faces, outfits, crowds and recorded movement, one small file each |
 | `voice/` | Recorded clips for the commentators and race engineers |
-| `models/` | Safety car and marshals |
+| `models/` | The race car, road cars, safety car, marshals and furniture |
 | `tex/` | Skies, ground, leaves and buildings |
 | `lib/`, `fonts/` | The 3D engine and the typefaces |
 

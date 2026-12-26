@@ -1,6 +1,6 @@
 // Living things, buildings and water. Leaves are scans of real branches, walls are photographs of real facades.
 import * as THREE from 'three';
-import { V3, rnd, merge, M4, bx, patch, rep, NOISE, shared, tex, lerp } from './kit.js';
+import { V3, rnd, merge, M4, bx, patch, rep, NOISE, tex, lerp } from './kit.js';
 
 // ---------- trees made of leaf cards ----------
 const CELL = { broad: [0, 0], dense: [1, 0], bough: [2, 0], palm: [0, 1], tuft: [1, 1], bark: [2, 1] };
