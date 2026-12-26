@@ -6,6 +6,7 @@ import { CIRCUITS, points } from './circuits.js';
 export const EKO = { key: 'eko', name: 'Eko Lagoon', country: 'Nigeria', half: 7, theme: 'lagoon', time: 'day', sea: 270, group: 'season', km: 3.674, startAt: [0, 150],
   pts: [[0, -300, 4], [0, -150, 4], [0, 20, 4], [0, 190, 4.5], [0, 350, 5], [34, 452, 5.5], [118, 484, 6], [196, 436, 6.5], [236, 350, 7], [306, 282, 8], [396, 288, 9], [474, 352, 9.5], [572, 384, 9], [662, 332, 7.5], [676, 236, 6], [606, 170, 5], [500, 150, 4.5], [420, 90, 4], [424, 8, 3.5], [510, -44, 3], [612, -52, 2.6], [704, -104, 2.4], [726, -204, 2.4], [660, -286, 2.6], [540, -304, 3], [420, -262, 4], [322, -186, 5.5], [226, -178, 6.5], [176, -252, 6.5], [204, -350, 6], [186, -448, 5], [100, -496, 4.5], [22, -430, 4]] };
 export const ALL = [EKO, ...CIRCUITS];
+const WALLS = new Set(['monaco', 'baku', 'singapore', 'jeddah', 'vegas']);
 const mod = (a, n) => ((a % n) + n) % n;
 function cr(p0, p1, p2, p3, t) { // centripetal-ish Catmull-Rom
   const o = []; for (let k = 0; k < 3; k++) { const a = p0[k], b = p1[k], c = p2[k], d = p3[k]; o.push(.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t)); } return o;
@@ -22,10 +23,10 @@ export function buildTrack(def) {
   for (let i = 0; i < N; i++) { const a = mod(i - 1, N), b = (i + 1) % N, h = Math.hypot(x[b] - x[a], z[b] - z[a]); tx[i] = (x[b] - x[a]) / h; tz[i] = (z[b] - z[a]) / h; }
   for (let i = 0; i < N; i++) { const a = mod(i - 2, N), b = (i + 2) % N; kap[i] = (tz[a] * tx[b] - tx[a] * tz[b]) / (4 * ds); } // positive turns left (+d)
   // run-off on each side, limited by tight radii and by other parts of the lap
-  const eL = T.eL = new Float32Array(N), eR = T.eR = new Float32Array(N);
+  const eL = T.eL = new Float32Array(N), eR = T.eR = new Float32Array(N), walls = T.walls = WALLS.has(def.key); // on a street circuit the walls stand beside the road, with an escape only where people arrive fast
   for (let i = 0; i < N; i++) {
     let kmax = 0, sgn = 0; for (let j = -14; j <= 24; j++) { const q = kap[mod(i - j, N)]; if (Math.abs(q) > kmax) { kmax = Math.abs(q); sgn = Math.sign(q); } }
-    const outside = 6 + Math.min(20, kmax * 1100), inside = 6 + Math.min(5, kmax * 300);
+    const outside = walls ? 2.4 + Math.min(11, Math.max(0, kmax - .008) * 420) : 6 + Math.min(20, kmax * 1100), inside = walls ? 2.4 : 6 + Math.min(5, kmax * 300);
     eL[i] = sgn > 0 ? inside : outside; eR[i] = sgn > 0 ? outside : inside;
   }
   const smooth = (A, r, times) => { for (let t = 0; t < times; t++) { const B = A.slice(); for (let i = 0; i < N; i++) { let s = 0; for (let j = -r; j <= r; j++) s += B[mod(i + j, N)]; A[i] = s / (2 * r + 1); } } };

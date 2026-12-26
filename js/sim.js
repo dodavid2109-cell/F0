@@ -109,7 +109,7 @@ export class PlayerCar {
     this.thr += (inp.thr - this.thr) * (1 - Math.exp(-dt * 16)); this.brk += (inp.brk - this.brk) * (1 - Math.exp(-dt * 20));
     const pr = this.p, off = Math.abs(pr.d) - T.half, pitGround = T.inPitZone(pr.s) && pr.d * T.pit.side > 0;
     this.kerb = off > -.2 && off < 1.5 && Math.abs(T.arr(T.lk, pr.s)) > .003 ? 1 : 0;
-    const far = off > 2.2 && !pitGround, run = pr.d > 0 ? T.arr(T.eL, pr.s) : T.arr(T.eR, pr.s); this.surf = !far ? 'road' : (run > 13 && off > 5 ? 'sand' : 'grass');
+    const far = off > 2.2 && !pitGround, run = pr.d > 0 ? T.arr(T.eL, pr.s) : T.arr(T.eR, pr.s); this.surf = !far || T.walls ? 'road' : (run > 13 && off > 5 ? 'sand' : 'grass');
     const gs = this.surf === 'road' ? (this.kerb ? .95 : 1) * (this.setup || 1) * (1 - .030 * clamp((Math.abs(pr.d - T.lineAt(pr.s)) - 2.4) / 2.2, 0, 1) * (1 - 2 * Math.min(1, env.wet * 1.4))) : this.surf === 'grass' ? .52 : .55, wetS = env.wet; // clean rubber on the line, dust and marbles off it. In the rain that turns round
     const m = A.mass + this.fuel * this.fw, lf = 1.80, lr = 1.60, Lw = lf + lr, Iz = 1150;
     const muF = ty.axle(0, wetS) * gs, muR = ty.axle(2, wetS) * gs * 1.05;

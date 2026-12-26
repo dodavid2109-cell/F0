@@ -115,13 +115,13 @@ export function wheelMaterial() {
       .replace('#include <map_fragment>', `float r=length(vO.yz),an=atan(vO.y,vO.z);vec3 col=vec3(.022);float rim=1.-smoothstep(.236,.242,r);
         float sp=smoothstep(.75,.85,abs(sin(an*5.)));col=mix(col,mix(uRim,uRim*.35,sp*step(.07,r)*step(r,.2)),rim);
         if(vO.x>.05){float b=smoothstep(.262,.267,r)-smoothstep(.292,.297,r);float g=step(.35,abs(sin(an*1.5+.4)));col=mix(col,uComp,b*g*.92);float a3=mod(an+.4,2.0944)-1.0472;vec2 u=vec2(a3*vHand*.314/.150+.5,(r-.3005)/.0265);if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.)col=mix(col,vec3(.86),texture2D(uName,u).r);}
-        if(abs(vO.x)<.2&&r>.335){col=mix(vec3(.028),vec3(.055),uWear);if(uCut>.5){float q=abs(vO.x),a=fract(an*(uCut>1.5?5.73:7.64)+q*(uCut>1.5?5.5:3.5)),g=max(smoothstep(.36,.42,abs(a-.5)),max(1.-smoothstep(.004,.008,abs(q-.045)),uCut>1.5?1.-smoothstep(.004,.008,abs(q-.105)):0.));col=mix(vec3(.050),vec3(.006),g);}}
+        if(abs(vO.x)<.2&&r>.335){col=mix(vec3(.015,.0155,.017),vec3(.040),uWear);if(uCut>.5){float q=abs(vO.x),a=fract(an*(uCut>1.5?5.73:7.64)+q*(uCut>1.5?5.5:3.5)),g=max(smoothstep(.36,.42,abs(a-.5)),max(1.-smoothstep(.004,.008,abs(q-.045)),uCut>1.5?1.-smoothstep(.004,.008,abs(q-.105)):0.));col=mix(vec3(.050),vec3(.006),g);}}
         if(uAirOn>.01){vec3 q=vRW+normalize(vRN)*.05;q.x=abs(q.x);float cp=texture(uAir,(q-uAMin)/uASize).r;vec3 k=cpBand(cp,length(fwidth(vRW)));float s=smoothstep(.04,.40,abs(cp-.5)*2.5);col=mix(col,k*mix(.10,.85,s),uAirOn*mix(.92,.35,rim));}
         diffuseColor.rgb=col;`)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.86,.35,rim);')
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.98,.35,rim);')
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=vec3(1.,.16,.02)*uHeat*rim*smoothstep(.06,.13,r)*(.35+.65*sp);');
   };
-  m.customProgramCacheKey = () => 'wheel';
+  m.customProgramCacheKey = () => 'wheel3';
   return m;
 }
 
