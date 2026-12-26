@@ -12,7 +12,9 @@ export const loadBody = id => cache[id] ||= (async () => {
   H.tex = await pic(new Uint8Array(B, o, H.w[0]), true); o += pad(H.w[0]); H.mask = await pic(new Uint8Array(B, o, H.w[1])); return ready[id] = H;
 })().catch(e => { delete cache[id]; throw e; });
 const MO = {}; export const motionNow = g => MO[g]?.C;
-export const loadMotion = g => (MO[g] ||= { p: get('motion_' + g).then(([B, H, o]) => { const C = {}; for (const k in H.clips) { const [a, n] = H.clips[k], q = new Int16Array(B, o + a, n * 49 * 4), h = new Float32Array(B.slice(o + a + pad(n * 49 * 8), o + a + pad(n * 49 * 8) + n * 12)); let x = 0, z = 0; for (let i = 0; i < n; i++) { x += h[i * 3] / n; z += h[i * 3 + 2] / n; } for (let i = 0; i < n; i++) { h[i * 3] -= x; h[i * 3 + 2] -= z; } C[k] = { n, q, h, fps: H.fps }; } MO[g].C = C; return C; }).catch(() => { MO[g] = null; }) }).p;
+const clips = ([B, H, o]) => { const C = {}; for (const k in H.clips) { const [a, n] = H.clips[k], q = new Int16Array(B, o + a, n * 49 * 4), h = new Float32Array(B.slice(o + a + pad(n * 49 * 8), o + a + pad(n * 49 * 8) + n * 12)); let x = 0, z = 0; for (let i = 0; i < n; i++) { x += h[i * 3] / n; z += h[i * 3 + 2] / n; } for (let i = 0; i < n; i++) { h[i * 3] -= x; h[i * 3 + 2] -= z; } C[k] = { n, q, h, fps: H.fps }; } return C; };
+export const loadMotion = g => (MO[g] ||= { p: get('motion_' + g).then(x => MO[g].C = clips(x)).catch(() => { MO[g] = null; }) }).p;
+const MV = {}; export const loadMoves = g => MV[g] ||= loadMotion(g).then(() => get('moves_' + g)).then(x => Object.assign(MO[g].C, clips(x))).catch(() => { MV[g] = null; });
 // everything a person needs before they can be drawn
 export const wardrobe = (g, fit) => g + (WARD[g][fit] ? fit : 0);
 export function clothMat() { // photographed cloth: the top, the trousers and the skin can each take a colour

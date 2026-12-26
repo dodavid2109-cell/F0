@@ -21,6 +21,11 @@ Then go to http://localhost:8000. Opening `index.html` directly will not work, b
 | Folder | What it holds |
 | --- | --- |
 | `js/` | The game. `main.js` runs it, `sim.js` is the physics and race rules, `life.js` is the career |
+| `js/mind.js` | What the paddock learns about you: how you drive, answer and spend your days |
+| `js/asks.js`, `js/room.js` | Press conferences |
+| `js/story.js`, `js/scenes.js`, `js/sets.js` | Days off: the people, the playable scenes and the places |
+| `js/grounds.js`, `js/paddock.js` | The paddock model and its screens |
+| `js/book.js` | Records, season by season |
 | `heads/`, `bodies/` | Driver faces, outfits and recorded movement, one small file each |
 | `voice/` | Recorded clips for the commentators and race engineers |
 | `models/` | Safety car and marshals |

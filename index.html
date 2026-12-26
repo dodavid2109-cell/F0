@@ -16,11 +16,12 @@
 <canvas id="view" aria-label="3D view"></canvas>
 
 <main id="menu" hidden>
-  <header><b class="mark">FORMULA<i>0</i></b><span id="crumb"></span><button id="gear" class="round" aria-label="Settings"><svg viewBox="0 0 20 20"><path d="M3 6h14M3 14h14"/><circle cx="7" cy="6" r="2.2"/><circle cx="13" cy="14" r="2.2"/></svg></button></header>
+  <header><button id="homeb" class="mark" aria-label="Home screen">FORMULA<i>0</i></button><span id="crumb"></span><button id="gear" class="round" aria-label="Settings"><svg viewBox="0 0 20 20"><path d="M3 6h14M3 14h14"/><circle cx="7" cy="6" r="2.2"/><circle cx="13" cy="14" r="2.2"/></svg></button></header>
   <div id="spec"></div>
   <div id="grab" hidden><button aria-label="Drag to shape this part"></button><span></span></div>
   <div id="viewsw" class="tabs" hidden></div>
   <div id="airkey" hidden><span>Pulls</span><i></i><span>Pushes</span><em></em></div>
+  <div id="pins" hidden></div>
   <section id="dock"><div id="held"><span id="heldt"></span><button id="gquit">Quit race</button></div><div id="sub" class="tabs"></div><div id="strip"></div></section>
   <footer><nav id="tabs" class="tabs"></nav><button id="gorace" class="cut">Race</button></footer>
 </main>
@@ -29,9 +30,11 @@
 <section id="brief" hidden></section>
 <section id="editor" hidden></section>
 <section id="press" hidden></section>
+<section id="scene" hidden></section>
 
 <div id="hud" hidden>
   <div id="tags" aria-hidden="true"></div>
+  <i class="mir" id="mirT"></i><i class="mir" id="mirL"></i><i class="mir" id="mirR"></i>
   <div id="place"><b id="hpos">6</b><div><span id="hlap"></span><span id="hinfo"></span></div></div>
   <ol id="tower"></ol>
   <div id="stop" hidden><b>0.0</b><span></span></div>
