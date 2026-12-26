@@ -57,7 +57,7 @@ export class Life {
   relay() { lay(this.c, Math.min(this.fixed(), this.c.dates.length), this.L.day); }
   toGo() { return this.c.done ? null : this.c.dates[this.c.i] - this.L.day; }
   phase() { const g = this.toGo(); return g == null ? 'winter' : g === 0 ? 'race' : g === 1 ? 'quali' : g === 2 ? 'practice' : g === 3 ? 'press' : g < 7 ? 'week' : 'free'; }
-  raced() { return this.L.raceDay === this.L.day; }
+  raced() { return this.L.raceDay === this.L.day && !(this.c.week.sprint === 2 && this.phase() === 'quali'); } // a sprint is not the end of the day: qualifying follows
   canAct() { const p = this.phase(); return ['week', 'free', 'winter'].includes(p) && this.L.acted !== this.L.day && !this.raced(); }
   place(i = this.c.i) { return this.api.title(this.c.keys[i]); }
   marks(d) { // what the calendar shows on a day
