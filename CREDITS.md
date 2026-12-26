@@ -19,5 +19,6 @@ Formula0 is designed by David David.
 | Circuit heights | Copernicus DEM, through Open-Meteo | Copernicus terms |
 | Road cars | [Quaternius](https://quaternius.com) | CC0 |
 | Skies and textures | [Poly Haven](https://polyhaven.com), [ambientCG](https://ambientcg.com) | CC0 |
-| Typefaces | Michroma, Geist | SIL Open Font License ([Michroma](fonts/OFL-michroma.txt), [Geist](fonts/OFL-geist.txt)) |
+| Typefaces | [Anybody](https://github.com/Etcetera-Type-Co/Anybody) by Etcetera Type Co, set to one width, cut down to the characters used and scaled to match Geist; [Geist](https://github.com/vercel/geist-font) by Vercel and basement.studio | SIL Open Font License ([Anybody](fonts/OFL-anybody.txt), [Geist](fonts/OFL-geist.txt)) |
+| Sponsor and team names, and the race numbers | Drawn as outlines from open typefaces in [Google Fonts](https://github.com/google/fonts): Abril Fatface, Alfa Slab One, Anton, Anybody, Baloo 2, Barlow Condensed, Bricolage Grotesque, DM Serif Display, Exo 2, Faster One, Jersey 10, Josefin Sans, Lilita One, Lobster, Marcellus, Mona Sans, Oleo Script Swash Caps, Playfair Display, Racing Sans One, Red Hat Display, Reggae One, Righteous, Rubik Mono One, Saira Stencil One, Syne, Teko, Tektur, Unbounded | SIL Open Font License |
 | Race car | Reshaped from a 3D model supplied by David David | |

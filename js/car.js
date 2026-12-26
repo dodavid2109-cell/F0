@@ -34,6 +34,8 @@ const GLSL = `
 uniform vec3 uBase,uSecond,uAccent; uniform float uPattern,uFinish,uCrOn; uniform sampler2D uDecal,uCrest;
 float dk(vec2 u,float a,float b){return u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.?texture2D(uDecal,vec2(u.x,1.-mix(b,a,u.y))).r:0.;}
 vec3 ink(vec3 c,float m){return mix(c,mix(vec3(.92),vec3(.010),smoothstep(.27,.33,dot(c,vec3(.2126,.7152,.0722)))),m);}
+// a busy pattern goes quiet under the lettering; w is half the width of that quiet patch
+vec3 stick(vec3 c,vec2 u,float a,float b,float w){vec2 e=abs(u-.5);float f=uPattern>1.5&&uPattern<3.5||uPattern>6.5?1.:0.,m=(1.-smoothstep(w-.05,w+.05,e.x))*(1.-smoothstep(.46,.70,e.y));return ink(mix(c,uBase,f*m),dk(u,a,b));}
 varying vec3 vO; varying float vA; varying vec3 vON; varying float vK; varying vec3 vRW; varying vec3 vRN; uniform highp sampler3D uAir; uniform float uAirOn,uDim; uniform vec3 uAMin,uASize;
 ${RAMP}
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -78,10 +80,10 @@ function paintMaterial(hi) {
         if(uCrOn>.5&&vON.y>.5&&ax<.11){vec2 u=vec2(vO.x/.18+.5,(vO.z-1.99)/-.20+.5);if(u.y>0.&&u.y<1.&&u.x>0.&&u.x<1.){vec4 t=texture2D(uCrest,u);col=mix(col,t.rgb,t.a);}}
         float sd=sign(vO.x);
         if(abs(vON.x)>.18){
-          col=ink(col,dk(vec2((vO.z*-sd-.90*sd)/.60+.5,(vO.y-.668)/.204),0.,.34));
+          col=stick(col,vec2((vO.z*-sd-.90*sd)/.60+.5,(vO.y-.668)/.204),0.,.34,.24);
           if(uCrOn>.5){vec2 u=vec2((vO.z*-sd-.42*sd)/.17+.5,(vO.y-.90)/.17+.5);if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){vec4 t=texture2D(uCrest,u);col=mix(col,t.rgb,t.a);}}
-          if(ax>.4)col=ink(col,dk(vec2((vO.z*-sd+.03*sd)/.98+.5,(vO.y-.394)/.162),.505,.67));
-          else col=ink(col,dk(vec2((vO.z*-sd+1.24*sd)/.46+.5,(vO.y-.462)/.076),.67,.835));
+          if(ax>.4)col=stick(col,vec2((vO.z*-sd+.03*sd)/.98+.5,(vO.y-.394)/.162),.505,.67,.50);
+          else col=stick(col,vec2((vO.z*-sd+1.24*sd)/.46+.5,(vO.y-.462)/.076),.67,.835,.50);
         }
       } else if(vK<1.5){col=vec3(.02);carbon=1.;}
       else if(vK<2.5){col=uAccent;if(abs(vO.y)<.12&&vO.z>-.3)col=ink(col,dk(vec2(vO.x*(fN.y<0.?-1.:1.)/.76+.5,(-vO.z-.056)/.1254),.34,.505));}
