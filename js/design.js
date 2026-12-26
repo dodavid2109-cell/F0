@@ -1,7 +1,7 @@
 // Shared numbers: the default design, paint choices and tires. No graphics here.
 export const DESIGN = {
   shape: { fwAngle: 16, fwElements: 3, fwSpan: 1.9, rwAngle: 16, rwHeight: .92, rwElements: 2, pods: .5, floor: .6, ride: 34, rake: .8, fin: .45, cooling: .5, flex: .2 },
-  paint: { base: '#f1f2f0', second: '#0d0e10', accent: '#ff3b1f', pattern: 1, finish: 1, rim: '#0d0e10', helmet: '#ff3b1f', number: '23', name: 'FORMULA0', glow: 0 },
+  paint: { base: '#f1f2f0', second: '#0d0e10', accent: '#ff3b1f', pattern: 1, finish: 1, rim: '#0d0e10', helmet: '#ff3b1f', number: '23', nf: 0, name: 'FORMULA0', glow: 0 },
   aero: [{ when: 'straight', over: 120, part: 'rear', act: 'open' }, { when: 'straight', over: 120, part: 'front', act: 'open' }]
 };
 export const PATTERNS = ['Solid', 'Slash', 'Fade', 'Adire', 'Danfo', 'Shards', 'Split', 'Woven'];

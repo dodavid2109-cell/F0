@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { COMPOUNDS } from './design.js';
 import { RAMP } from './aero.js';
+import { logo, number } from './letter.js';
 import { makeHelmet, dressHelmet } from './people.js';
 import { Cockpit } from './cockpit.js';
 
@@ -31,6 +32,8 @@ const shrink = g => { const p = g.attributes.position; for (let i = 0; i < p.cou
 // ---------- paint ----------
 const GLSL = `
 uniform vec3 uBase,uSecond,uAccent; uniform float uPattern,uFinish,uCrOn; uniform sampler2D uDecal,uCrest;
+float dk(vec2 u,float a,float b){return u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.?texture2D(uDecal,vec2(u.x,1.-mix(b,a,u.y))).r:0.;}
+vec3 ink(vec3 c,float m){return mix(c,mix(vec3(.92),vec3(.010),smoothstep(.27,.33,dot(c,vec3(.2126,.7152,.0722)))),m);}
 varying vec3 vO; varying float vA; varying vec3 vON; varying float vK; varying vec3 vRW; varying vec3 vRN; uniform highp sampler3D uAir; uniform float uAirOn,uDim; uniform vec3 uAMin,uASize;
 ${RAMP}
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -48,13 +51,14 @@ vec3 livery(vec3 p){
   else{vec2 g=q*9.;vec2 f=fract(g);float k=mod(floor(g.x)+floor(g.y),2.);float e=k<.5?f.x:f.y;float t=smoothstep(.15,.25,e)-smoothstep(.75,.85,e);c=mix(uBase,uSecond,t*.9*smoothstep(1.7,-.6,p.z));c=mix(c,uAccent,ln(q.y-.40,.018));}
   return c;}
 `;
-export function decalTexture(number, name, col = '#fff', edge = 'rgba(0,0,0,.65)') {
-  const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d');
-  x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.fillStyle = col; x.strokeStyle = edge;
-  x.font = '400 118px Michroma,"Arial Black",sans-serif'; x.lineWidth = 9; x.strokeText(number, 256, 74, 480); x.fillText(number, 256, 74, 480);
-  x.font = '400 60px Michroma,"Arial Black",sans-serif'; x.lineWidth = 6; x.strokeText(name, 256, 200, 490); x.fillText(name, 256, 200, 490);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+// one sheet per car, cut into rows: the number, the car's name and up to three sponsors. The paint decides whether each one shows dark or light
+const ROWS = [[0, .34], [.34, .505], [.505, .67], [.67, .835], [.835, 1]];
+export function decals(p, hi) {
+  const N = hi ? 1024 : 512, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), row = (i, f) => { const [a, b] = ROWS[i]; f((a + b) / 2 * N, (b - a) * N); }; x.fillStyle = '#000'; x.fillRect(0, 0, N, N);
+  row(0, (y, h) => number(x, p.number, p.nf || 0, N / 2, y, N * .94, h * .88, '#fff')); [p.name, ...[...(p.sp || OURS.get()), 'Harmattan Tires'].slice(0, 3)].forEach((n, i) => row(i + 1, (y, h) => logo(x, n, N / 2, y, N * .96, h * (i ? .82 : .62), '#fff')));
+  const t = new THREE.CanvasTexture(c, undefined, undefined, undefined, undefined, undefined, THREE.RedFormat); t.anisotropy = hi ? 8 : 4; return t;
 }
+export const OURS = { get: () => [] }; // the companies on your own car
 function paintMaterial(hi) {
   const m = hi ? new THREE.MeshPhysicalMaterial({ clearcoat: 1, clearcoatRoughness: .06 }) : new THREE.MeshStandardMaterial();
   m.side = THREE.DoubleSide;
@@ -63,26 +67,27 @@ function paintMaterial(hi) {
     Object.assign(s.uniforms, m.userData.u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float kind,ao;varying float vA;varying vec3 vO;varying vec3 vON;varying float vK;varying vec3 vRW;varying vec3 vRN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvO=position;vO.z=position.z<-1.1?position.z-.2:position.z<-.3?-1.3+(position.z+1.1)/.8:position.z<.75?position.z:position.z<1.13?.75+(position.z-.75)/.76:position.z+.12;vON=normal;vK=kind;vA=ao;vRW=(modelMatrix*vec4(position,1.)).xyz;vRN=mat3(modelMatrix)*normal;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + GLSL).replace('#include <map_fragment>', `
-      float ax=abs(vO.x);float carbon=0.;vec3 col;
+      float ax=abs(vO.x);float carbon=0.;vec3 col,fN=vON*(gl_FrontFacing?1.:-1.);
       if(vK<.5){
         col=livery(vO);
         float fl=max(smoothstep(.172,.166,vO.y),step(.52,ax)*smoothstep(.222,.215,vO.y));
-        float halo=step(.715,vO.y)*step(-.02,vO.z)*step(vO.z,1.4);
+        float halo=step(.715,vO.y)*step(-.02,vO.z-(vO.y-.76)*.9)*step(vO.z,1.4);
         float arms=max(step(.27,ax)*step(1.3,vO.z),step(.30,ax)*step(vO.z,-1.38)*step(vO.y,.66));
         float tub=step(ax,.20)*step(-.05,vO.z)*step(vO.z,.72)*step(vO.y,.632)*step(.2,vO.y);
         carbon=max(max(fl,halo),max(arms,tub));
         if(uCrOn>.5&&vON.y>.5&&ax<.11){vec2 u=vec2(vO.x/.18+.5,(vO.z-1.99)/-.20+.5);if(u.y>0.&&u.y<1.&&u.x>0.&&u.x<1.){vec4 t=texture2D(uCrest,u);col=mix(col,t.rgb,t.a);}}
         float sd=sign(vO.x);
         if(abs(vON.x)>.18){
-          vec2 u=vec2((vO.z*-sd+.86*sd)/.62+.5,(vO.y-.655)/.25);
-          if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){vec4 t=texture2D(uDecal,vec2(u.x,.5+u.y*.5));col=mix(col,t.rgb,t.a);}
-          if(uCrOn>.5){u=vec2((vO.z*-sd-.42*sd)/.17+.5,(vO.y-.90)/.17+.5);if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){vec4 t=texture2D(uCrest,u);col=mix(col,t.rgb,t.a);}}
-          u=vec2((vO.z*-sd-.045*sd)/.80+.5,(vO.y-.36)/.22);
-          if(ax>.4&&u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){vec4 t=texture2D(uDecal,vec2(u.x,u.y*.42));col=mix(col,t.rgb,t.a);}
+          col=ink(col,dk(vec2((vO.z*-sd-.90*sd)/.60+.5,(vO.y-.668)/.204),0.,.34));
+          if(uCrOn>.5){vec2 u=vec2((vO.z*-sd-.42*sd)/.17+.5,(vO.y-.90)/.17+.5);if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){vec4 t=texture2D(uCrest,u);col=mix(col,t.rgb,t.a);}}
+          if(ax>.4)col=ink(col,dk(vec2((vO.z*-sd+.03*sd)/.98+.5,(vO.y-.394)/.162),.505,.67));
+          else col=ink(col,dk(vec2((vO.z*-sd+1.24*sd)/.46+.5,(vO.y-.462)/.076),.67,.835));
         }
       } else if(vK<1.5){col=vec3(.02);carbon=1.;}
-      else if(vK<2.5)col=uAccent; else if(vK<3.5)col=uSecond; else if(vK<5.5&&vK>4.5){float a=fwidth(vO.y),lim=vO.z<0.?.80:.30;col=mix(uBase,uAccent,smoothstep(lim-a,lim+a,vO.y));}
-      else {col=uBase;if(vON.y>.4){vec2 u=vec2(vO.x/.24+.5,(vO.z-2.32)/-.24+1.);if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){vec4 t=texture2D(uDecal,vec2(u.x,.5+u.y*.5));col=mix(col,t.rgb,t.a);}}}
+      else if(vK<2.5){col=uAccent;if(abs(vO.y)<.12&&vO.z>-.3)col=ink(col,dk(vec2(vO.x*(fN.y<0.?-1.:1.)/.76+.5,(-vO.z-.056)/.1254),.34,.505));}
+      else if(vK<3.5)col=uSecond;
+      else if(vK>4.5){float a=fwidth(vO.y),lim=vO.z<0.?.80:.30,sd=sign(vO.x);col=mix(uBase,uAccent,smoothstep(lim-a,lim+a,vO.y));if(fN.x*vO.x>0.)col=ink(col,vO.z<0.?dk(vec2((vO.z*-sd-2.22*sd)/.32+.5,(vO.y-.71)/.053),.67,.835):dk(vec2((vO.z*-sd+2.70*sd)/.44+.5,(vO.y-.185)/.0726),.835,1.));}
+      else {col=uBase;if(vON.y>.4)col=ink(col,dk(vec2(vO.x/.40+.5,(vO.z-2.60)/-.136),0.,.34));}
       vec2 w=vO.zy*150.+vO.x*100.;float tw=mix(mod(floor(w.x)+floor(w.y),2.),.5,smoothstep(.35,.9,max(fwidth(w.x),fwidth(w.y))));
       if(vK<.5){float a=fwidth(vO.z)+.0008,seam=0.;seam=max(seam,1.-smoothstep(.0014,.0014+a,abs(vO.z-1.62)));seam=max(seam,(1.-smoothstep(.0014,.0014+a,abs(vO.z+.62)))*step(.45,vO.y));seam=max(seam,(1.-smoothstep(.0014,.0014+a,abs(vO.z-.98+ax*.35)))*step(.34,ax));float b=fwidth(vO.y)+.0008;seam=max(seam,(1.-smoothstep(.0014,.0014+b,abs(vO.y-.47-.05*vO.z)))*step(vO.z,-.2)*step(-1.5,vO.z)*step(.2,ax));col*=1.-.55*seam;if(abs(vON.z)>.93&&vO.y>.80&&ax<.10&&vO.z<.2)col=vec3(.004);}
       col=mix(col,vec3(.014)+.012*tw,carbon);col*=mix(1.,vA,.55);
@@ -95,16 +100,17 @@ function paintMaterial(hi) {
   m.customProgramCacheKey = () => 'paint' + hi;
   return m;
 }
+let TN; const tireName = () => { if (TN) return TN; const c = document.createElement('canvas'); c.width = 512; c.height = 90; const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 512, 90); logo(x, 'Harmattan Tires', 256, 45, 490, 84, '#fff'); TN = new THREE.CanvasTexture(c, undefined, undefined, undefined, undefined, undefined, THREE.RedFormat); TN.anisotropy = 8; return TN; };
 export function wheelMaterial() {
   const m = new THREE.MeshStandardMaterial({ roughness: .8 });
-  m.userData.u = { uRim: { value: new THREE.Color('#222') }, uComp: { value: new THREE.Color('#f3c21b') }, uHeat: { value: 0 }, uWear: { value: 0 }, uAir: { value: null }, uAirOn: { value: 0 }, uAMin: { value: new THREE.Vector3() }, uASize: { value: new THREE.Vector3(1, 1, 1) } };
+  m.userData.u = { uName: { value: tireName() }, uRim: { value: new THREE.Color('#222') }, uComp: { value: new THREE.Color('#f3c21b') }, uHeat: { value: 0 }, uWear: { value: 0 }, uAir: { value: null }, uAirOn: { value: 0 }, uAMin: { value: new THREE.Vector3() }, uASize: { value: new THREE.Vector3(1, 1, 1) } };
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, m.userData.u);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vO;varying vec3 vRW;varying vec3 vRN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvO=position;vRW=(modelMatrix*vec4(position,1.)).xyz;vRN=mat3(modelMatrix)*normal;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vO;varying vec3 vRW;varying vec3 vRN;uniform vec3 uRim,uComp;uniform float uHeat,uWear;uniform highp sampler3D uAir;uniform float uAirOn;uniform vec3 uAMin,uASize;' + RAMP)
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vO;varying vec3 vRW;varying vec3 vRN;varying float vHand;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvHand=sign(determinant(mat3(modelMatrix)));vO=position;vRW=(modelMatrix*vec4(position,1.)).xyz;vRN=mat3(modelMatrix)*normal;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vO;varying vec3 vRW;varying vec3 vRN;varying float vHand;uniform sampler2D uName;uniform vec3 uRim,uComp;uniform float uHeat,uWear;uniform highp sampler3D uAir;uniform float uAirOn;uniform vec3 uAMin,uASize;' + RAMP)
       .replace('#include <map_fragment>', `float r=length(vO.yz),an=atan(vO.y,vO.z);vec3 col=vec3(.022);float rim=1.-smoothstep(.236,.242,r);
         float sp=smoothstep(.75,.85,abs(sin(an*5.)));col=mix(col,mix(uRim,uRim*.35,sp*step(.07,r)*step(r,.2)),rim);
-        if(vO.x>.05){float b=smoothstep(.262,.267,r)-smoothstep(.292,.297,r);float g=step(.35,abs(sin(an*1.5+.4)));col=mix(col,uComp,b*g*.92);}
+        if(vO.x>.05){float b=smoothstep(.262,.267,r)-smoothstep(.292,.297,r);float g=step(.35,abs(sin(an*1.5+.4)));col=mix(col,uComp,b*g*.92);float a3=mod(an+.4,2.0944)-1.0472;vec2 u=vec2(a3*vHand*.314/.150+.5,(r-.3005)/.0265);if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.)col=mix(col,vec3(.86),texture2D(uName,u).r);}
         if(abs(vO.x)<.2&&r>.335)col=mix(vec3(.028),vec3(.055),uWear);
         if(uAirOn>.01){vec3 q=vRW+normalize(vRN)*.05;q.x=abs(q.x);float cp=texture(uAir,(q-uAMin)/uASize).r;vec3 k=cpBand(cp,length(fwidth(vRW)));float s=smoothstep(.04,.40,abs(cp-.5)*2.5);col=mix(col,k*mix(.10,.85,s),uAirOn*mix(.92,.35,rim));}
         diffuseColor.rgb=col;`)
@@ -221,13 +227,13 @@ export class Car {
   }
   setPaint(p) {
     const u = this.mat.userData.u; u.uBase.value.set(p.base); u.uSecond.value.set(p.second); u.uAccent.value.set(p.accent); u.uPattern.value = p.pattern; u.uFinish.value = p.finish;
-    u.uDecal.value?.dispose(); u.uDecal.value = decalTexture(p.number, p.name, lum(p.base) > .4 ? '#0d0e10' : '#fff', lum(p.base) > .4 ? '#fff' : 'rgba(0,0,0,.6)');
+    u.uDecal.value?.dispose(); u.uDecal.value = decals(p, this.hi);
     if (this.hi) { this.mat.clearcoat = p.finish === 0 ? .0 : 1; }
-    this.wmat.userData.u.uRim.value.set(p.rim); if (!this.drv) dressHelmet(this.helmet.material, { a: p.helmet, b: p.base, c: p.second, p: 1 }, p.name, p.number);
+    this.wmat.userData.u.uRim.value.set(p.rim); if (!this.drv) dressHelmet(this.helmet.material, { a: p.helmet, b: p.base, c: p.second, p: 1 }, p.name, p.number, p.nf);
     if (p.glow && this.hi) { if (!this.glow) { this.glow = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 7), new THREE.MeshBasicMaterial({ map: blobGlow(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 })); this.glow.rotation.x = -Math.PI / 2; this.glow.position.set(0, .035, .3); this.glow.renderOrder = 3; this.root.add(this.glow); } this.glow.material.color.set(p.accent); }
     if (this.glow) this.glow.visible = !!p.glow;
   }
-  setDriver(look) { this.drv = look; if (look.badge) { const u = this.mat.userData.u; u.uCrest.value?.dispose(); const t = u.uCrest.value = new THREE.CanvasTexture(look.badge); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; u.uCrOn.value = 1; } dressHelmet(this.helmet.material, look.helmet, (look.name || '').split(' ').at(-1), look.num); if (this.hi) { this.pit ||= new Cockpit(this.body); this.pit.dress(look); } }
+  setDriver(look) { this.drv = look; if (look.badge) { const u = this.mat.userData.u; u.uCrest.value?.dispose(); const t = u.uCrest.value = new THREE.CanvasTexture(look.badge); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; u.uCrOn.value = 1; } dressHelmet(this.helmet.material, look.helmet, (look.name || '').split(' ').at(-1), look.num, look.nf); if (this.hi) { this.pit ||= new Cockpit(this.body); this.pit.dress(look); } }
   setTyre(c, wear = 0) { const u = this.wmat.userData.u; u.uComp.value.set(COMPOUNDS[c].color); u.uWear.value = wear; }
   pose(f) { this.flapNow = f; this.flap.rotation.x = .18 + this.s.rwAngle * Math.PI / 180 * .9 + (f < 0 ? f * .75 : f * .5) * (f < 0 ? Math.min(1, .25 + this.s.rwAngle / 22) : 1); } // -1 open, 0 normal, 1 standing up
   wheel(spin, steer, heat = 0) { for (const w of this.wheels) { w.w.rotation.x = spin; if (w.a === 'f') w.piv.rotation.y = steer; } this.wmat.userData.u.uHeat.value = heat; }

@@ -1,6 +1,7 @@
 // A small modelling bench: shapes go in, and one mesh per material comes out. Used for the paddock, the vehicles and the film sets.
 import * as THREE from 'three';
-const V3 = THREE.Vector3, WF = 'Michroma,"Arial Black",sans-serif';
+import { logo, known } from './letter.js';
+const V3 = THREE.Vector3;
 const v2 = a => a.map(p => new THREE.Vector2(p[0], p[1]));
 export const MATS = {
   paint: () => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .72 }),
@@ -47,7 +48,7 @@ export class Signs {
   add(text, bg, fg, w, h, x, y, z, ry = 0, rx = 0, o = {}) {
     const k = [text, bg, fg, (w / h).toFixed(2)].join('|'); let r = this.seen[k];
     if (!r) { const H = o.px || 56, W = Math.min(this.c.width, Math.round(H * w / h)), X = this.x; let q = this.rows[H]; if (!q || q.x + W > this.c.width) { if (this.y + H > this.c.height) return this; q = this.rows[H] = { x: 0, y: this.y }; this.y += H + 2; }
-      const l = q.x, u = q.y; q.x += W + 2; X.save(); X.beginPath(); X.rect(l, u, W, H); X.clip(); X.fillStyle = bg; X.fillRect(l, u, W, H); X.fillStyle = fg; X.font = `400 ${H * (o.k || .50)}px ${WF}`; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText(text.toUpperCase(), l + W / 2, u + H * .54, W * .90); X.restore(); r = this.seen[k] = [(l + .5) / this.c.width, 1 - (u + H - .5) / this.c.height, (l + W - .5) / this.c.width, 1 - (u + .5) / this.c.height]; }
+      const l = q.x, u = q.y; q.x += W + 2; X.save(); X.beginPath(); X.rect(l, u, W, H); X.clip(); X.fillStyle = bg; X.fillRect(l, u, W, H); logo(X, text, l + W / 2, u + H / 2, W * .88, H * (o.k || .50) * (known(text) ? 1.1 : .74), fg); X.restore(); r = this.seen[k] = [(l + .5) / this.c.width, 1 - (u + H - .5) / this.c.height, (l + W - .5) / this.c.width, 1 - (u + .5) / this.c.height]; }
     const g = new THREE.PlaneGeometry(w, h).applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, ry, 0, 'YXZ')).setPosition(x, y, z)), n = this.P.length / 3; if (o.m) g.applyMatrix4(o.m); this.P.push(...g.attributes.position.array); this.N.push(...g.attributes.normal.array); const u = g.attributes.uv.array; for (let i = 0; i < u.length; i += 2) this.U.push(r[0] + u[i] * (r[2] - r[0]), r[1] + u[i + 1] * (r[3] - r[1])); for (const i of g.index.array) this.I.push(i + n); return this; }
   build(root) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.U, 2)); g.setIndex(this.I); const t = new THREE.CanvasTexture(this.c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: t, roughness: .62 })); m.receiveShadow = true; m.userData.own = 1; root.add(m); return m; }
 }
