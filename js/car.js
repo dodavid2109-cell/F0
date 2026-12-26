@@ -74,13 +74,15 @@ function paintMaterial(hi) {
         col=livery(vO);
         float fl=max(smoothstep(.172,.166,vO.y),step(.52,ax)*smoothstep(.222,.215,vO.y));
         float halo=step(.715,vO.y)*step(-.02,vO.z-(vO.y-.76)*.9)*step(vO.z,1.4);
-        float arms=max(step(.27,ax)*step(1.3,vO.z),step(.30,ax)*step(vO.z,-1.38)*step(vO.y,.66));
+        float arms=max(step(mix(.214,.148,smoothstep(1.35,2.15,vO.z)),ax)*step(1.3,vO.z),step(mix(.30,.125,smoothstep(-1.5,-1.86,vO.z)),ax)*step(vO.z,-1.38)*step(vO.y,.66));
         float tub=step(ax,.20)*step(-.05,vO.z)*step(vO.z,.72)*step(vO.y,.632)*step(.2,vO.y);
-        carbon=max(max(fl,halo),max(arms,tub));
+        float tail=step(vO.z,-1.80-(vO.y-.30)*.9)*step(ax,.31)*step(vO.y,.80),cam=step(1.085,vO.y);
+        carbon=max(max(fl,halo),max(max(arms,tub),max(tail,cam)));
         if(uCrOn>.5&&vON.y>.5&&ax<.11){vec2 u=vec2(vO.x/.18+.5,(vO.z-1.99)/-.20+.5);if(u.y>0.&&u.y<1.&&u.x>0.&&u.x<1.){vec4 t=texture2D(uCrest,u);col=mix(col,t.rgb,t.a);}}
+        if(vO.z<-2.22&&vO.y>.448&&vO.y<.575&&ax<.08){carbon=0.;col=mix(vec3(.10,.085,.075),vec3(.30,.27,.24),smoothstep(-2.40,-2.24,vO.z));}
         float sd=sign(vO.x);
         if(abs(vON.x)>.18){
-          col=stick(col,vec2((vO.z*-sd-.90*sd)/.60+.5,(vO.y-.668)/.204),0.,.34,.24);
+          col=stick(col,vec2((vO.z*-sd-.88*sd)/.56+.5,(vO.y-.702)/.19),0.,.34,.24);
           if(uCrOn>.5){vec2 u=vec2((vO.z*-sd-.42*sd)/.17+.5,(vO.y-.90)/.17+.5);if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){vec4 t=texture2D(uCrest,u);col=mix(col,t.rgb,t.a);}}
           if(ax>.4)col=stick(col,vec2((vO.z*-sd+.03*sd)/.98+.5,(vO.y-.394)/.162),.505,.67,.50);
           else col=stick(col,vec2((vO.z*-sd+1.24*sd)/.46+.5,(vO.y-.462)/.076),.67,.835,.50);
@@ -105,15 +107,15 @@ function paintMaterial(hi) {
 let TN; const tireName = () => { if (TN) return TN; const c = document.createElement('canvas'); c.width = 512; c.height = 90; const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 512, 90); logo(x, 'Harmattan Tires', 256, 45, 490, 84, '#fff'); TN = new THREE.CanvasTexture(c, undefined, undefined, undefined, undefined, undefined, THREE.RedFormat); TN.anisotropy = 8; return TN; };
 export function wheelMaterial() {
   const m = new THREE.MeshStandardMaterial({ roughness: .8 });
-  m.userData.u = { uName: { value: tireName() }, uRim: { value: new THREE.Color('#222') }, uComp: { value: new THREE.Color('#f3c21b') }, uHeat: { value: 0 }, uWear: { value: 0 }, uAir: { value: null }, uAirOn: { value: 0 }, uAMin: { value: new THREE.Vector3() }, uASize: { value: new THREE.Vector3(1, 1, 1) } };
+  m.userData.u = { uName: { value: tireName() }, uRim: { value: new THREE.Color('#222') }, uComp: { value: new THREE.Color('#f3c21b') }, uHeat: { value: 0 }, uWear: { value: 0 }, uCut: { value: 0 }, uAir: { value: null }, uAirOn: { value: 0 }, uAMin: { value: new THREE.Vector3() }, uASize: { value: new THREE.Vector3(1, 1, 1) } };
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, m.userData.u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vO;varying vec3 vRW;varying vec3 vRN;varying float vHand;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvHand=sign(determinant(mat3(modelMatrix)));vO=position;vRW=(modelMatrix*vec4(position,1.)).xyz;vRN=mat3(modelMatrix)*normal;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vO;varying vec3 vRW;varying vec3 vRN;varying float vHand;uniform sampler2D uName;uniform vec3 uRim,uComp;uniform float uHeat,uWear;uniform highp sampler3D uAir;uniform float uAirOn;uniform vec3 uAMin,uASize;' + RAMP)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vO;varying vec3 vRW;varying vec3 vRN;varying float vHand;uniform sampler2D uName;uniform vec3 uRim,uComp;uniform float uHeat,uWear,uCut;uniform highp sampler3D uAir;uniform float uAirOn;uniform vec3 uAMin,uASize;' + RAMP)
       .replace('#include <map_fragment>', `float r=length(vO.yz),an=atan(vO.y,vO.z);vec3 col=vec3(.022);float rim=1.-smoothstep(.236,.242,r);
         float sp=smoothstep(.75,.85,abs(sin(an*5.)));col=mix(col,mix(uRim,uRim*.35,sp*step(.07,r)*step(r,.2)),rim);
         if(vO.x>.05){float b=smoothstep(.262,.267,r)-smoothstep(.292,.297,r);float g=step(.35,abs(sin(an*1.5+.4)));col=mix(col,uComp,b*g*.92);float a3=mod(an+.4,2.0944)-1.0472;vec2 u=vec2(a3*vHand*.314/.150+.5,(r-.3005)/.0265);if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.)col=mix(col,vec3(.86),texture2D(uName,u).r);}
-        if(abs(vO.x)<.2&&r>.335)col=mix(vec3(.028),vec3(.055),uWear);
+        if(abs(vO.x)<.2&&r>.335){col=mix(vec3(.028),vec3(.055),uWear);if(uCut>.5){float q=abs(vO.x),a=fract(an*(uCut>1.5?5.73:7.64)+q*(uCut>1.5?5.5:3.5)),g=max(smoothstep(.36,.42,abs(a-.5)),max(1.-smoothstep(.004,.008,abs(q-.045)),uCut>1.5?1.-smoothstep(.004,.008,abs(q-.105)):0.));col=mix(vec3(.050),vec3(.006),g);}}
         if(uAirOn>.01){vec3 q=vRW+normalize(vRN)*.05;q.x=abs(q.x);float cp=texture(uAir,(q-uAMin)/uASize).r;vec3 k=cpBand(cp,length(fwidth(vRW)));float s=smoothstep(.04,.40,abs(cp-.5)*2.5);col=mix(col,k*mix(.10,.85,s),uAirOn*mix(.92,.35,rim));}
         diffuseColor.rgb=col;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.86,.35,rim);')
@@ -211,7 +213,7 @@ export class Car {
     const mk = (g, m, par) => { const o = new THREE.Mesh(g, m); o.castShadow = true; o.receiveShadow = hi; par.add(o); return o; };
     this.shell = mk(new THREE.BufferGeometry(), this.mat, this.body); this.front = mk(new THREE.BufferGeometry(), this.mat, this.body); this.rear = mk(new THREE.BufferGeometry(), this.mat, this.body); this.flap = mk(new THREE.BufferGeometry(), this.mat, this.body);
     const hm = this.helmet = makeHelmet(hi); hm.position.set(0, .70, .20); hm.rotation.x = -.04; this.body.add(hm);
-    this.rain = mk(new THREE.BoxGeometry(.07, .12, .02), new THREE.MeshStandardMaterial({ color: '#400', emissive: '#ff1408', emissiveIntensity: .3 }), this.body); this.rain.position.set(0, .30, -2.20);
+    this.rain = mk(new THREE.BoxGeometry(.078, .115, .016), new THREE.MeshStandardMaterial({ color: '#400', emissive: '#ff0100', emissiveIntensity: .3, toneMapped: false }), this.body); this.rain.position.set(0, .357, -2.293);
     this.wheels = [['f', 1], ['f', -1], ['r', 1], ['r', -1]].map(([a, s]) => {
       const piv = new THREE.Group(), w = new THREE.Mesh(geo('w' + a + (hi ? '' : 'L')), this.wmat); w.castShadow = true; w.scale.x = s;
       piv.position.set(s * (a === 'f' ? AXLE.fx : AXLE.rx), AXLE.y, a === 'f' ? AXLE.fz : AXLE.rz); piv.add(w); this.root.add(piv); return { piv, w, a };
@@ -236,7 +238,7 @@ export class Car {
     if (this.glow) this.glow.visible = !!p.glow;
   }
   setDriver(look) { this.drv = look; if (look.badge) { const u = this.mat.userData.u; u.uCrest.value?.dispose(); const t = u.uCrest.value = new THREE.CanvasTexture(look.badge); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; u.uCrOn.value = 1; } dressHelmet(this.helmet.material, look.helmet, (look.name || '').split(' ').at(-1), look.num, look.nf); if (this.hi) { this.pit ||= new Cockpit(this.body); this.pit.dress(look); } }
-  setTyre(c, wear = 0) { const u = this.wmat.userData.u; u.uComp.value.set(COMPOUNDS[c].color); u.uWear.value = wear; }
+  setTyre(c, wear = 0) { const u = this.wmat.userData.u; u.uComp.value.set(COMPOUNDS[c].color); u.uWear.value = wear; u.uCut.value = c === 'W' ? 2 : c === 'I' ? 1 : 0; }
   pose(f) { this.flapNow = f; this.flap.rotation.x = .18 + this.s.rwAngle * Math.PI / 180 * .9 + (f < 0 ? f * .75 : f * .5) * (f < 0 ? Math.min(1, .25 + this.s.rwAngle / 22) : 1); } // -1 open, 0 normal, 1 standing up
   wheel(spin, steer, heat = 0) { for (const w of this.wheels) { w.w.rotation.x = spin; if (w.a === 'f') w.piv.rotation.y = steer; } this.wmat.userData.u.uHeat.value = heat; }
   attitude(pitch, roll, bump) { this.body.rotation.x = this.basePitch + pitch; this.body.rotation.z = roll; this.body.position.y = this.baseY + bump; }
