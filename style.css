@@ -266,3 +266,4 @@ body.tunnel{--bg:#0d1013;--ink:#eef2f3;--dim:#939ca1;--hair:rgba(255,255,255,.17
 @media(orientation:portrait) and (min-width:700px){#dash{bottom:calc(var(--sb) + 10px)}}
 /* what the engineer says stays readable against a bright sky */
 #note{padding:7px 13px 8px;background:rgba(12,13,16,.56);border-radius:3px;text-shadow:none}
+@media(orientation:portrait) and (max-height:620px){.panel h2{font-size:24px;margin:8px 0 4px}.panel>p{display:none}.panel .nums button{height:44px}.panel .two{margin-bottom:4px}.panel .sws button{height:32px}.panel .picks button{min-height:56px;padding-block:5px}.panel .fnav{margin-top:8px}.panel .skip{min-height:40px}}
