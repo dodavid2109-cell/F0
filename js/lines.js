@@ -596,10 +596,10 @@ m: I know. How many?
 w: Twenty-four. Abeg, get the white ones. The yellow ones make everything look like custard.`, { purse: -.05, team: 9 }, T.h, 'lamps'],
       ['I\'ll talk to somebody upstairs.', `w: Talk to Grace in facilities. Don't talk to her boss. Her boss will start a project.
 m: Grace. Okay.
-w: And I didn't send you.`, { team: 4 }, T.c],
+w: And I didn't send you.`, { team: 4 }, T.c, 'grace'],
       ['The paint looks fine to me.', `w: You only see it at three hundred.
 m: That's its best angle.
-w: Get out, jare.`, { team: 1 }, T.f]] },
+w: Get out, jare.`, { team: 1 }, T.f, 'dark']] },
     { a: `w: Can I talk to you? They can't hear us with that thing running.
 m: What's happened?
 w: Nothing's happened. Another team rang me.
@@ -610,11 +610,11 @@ w: Friday.`, o: [
       ['You should take it.', `w: You're not even going to argue?
 m: I want to. Go home at six, Kunle.
 w: You know my wife had a speech ready? For when you begged me?
-w: Let me go up and talk to them. Maybe they can find me some days here.`, { team: 8, fam: 3 }, T.h, 'kunle'],
+w: Let me go up and talk to them. Maybe they can find me some days here.`, { team: 8, fam: 3 }, T.h, 'kgo'],
       ['What would make you stay?', `w: Two nights a week at home. I'm not even asking for the money.
 m: Ask for the money too. I'll sort it out.
 w: You can do that?
-m: I can be very annoying until they do.`, { team: 5, money: -.2 }, T.c, 'kunle'],
+m: I can be very annoying until they do.`, { team: 5 }, T.c, 'kstay'],
       ['Everybody gets offers.', `w: That's what you want to say to me?
 m: I'm just being honest.
 w: Okay. No, okay. Thanks for your time.`, { team: -12 }, T.f, 'gone']] },
@@ -711,7 +711,7 @@ m: I can do that.
 w: And wave at more dogs.`, { spons: 4 }, T.c],
       ['Tell them we\'re going to win one.', `w: I'd rather not write that down.
 m: Write it down.
-w: In pencil, then.`, { spons: 3, fans: 1 }, T.f]] },
+w: In pencil, then.`, { spons: 3, fans: 1 }, T.f, 'winone']] },
     { a: `w: I used to race, you know.
 m: Did you?
 w: Don't look so shocked. A hill climb, nineteen eighty-eight. I borrowed my cousin's car.
@@ -744,7 +744,7 @@ m: Good.
 w: And now I'll have to tell him.`, { spons: 6 }, T.f, 'golfwin'],
       ['If he likes golf, he likes golf.', `w: Right. I'd hoped for a bit more than that, if I'm honest.
 m: I drive the car, Victor.
-w: You do. Dennis helps pay for it.`, { spons: -2 }, T.s]] },
+w: You do. Dennis helps pay for it.`, { spons: -2 }, T.s, 'nogolf']] },
     { a: `w: Dennis bought a cap.
 m: Golf Dennis?
 w: He rang me on a Sunday to talk about tire pressures. He wants to come to all of them. I've made a terrible mistake.
@@ -870,13 +870,13 @@ m: I'm here! Don't stop!
 u: I've got to the end! I got all the way to the end!
 m: I heard it!`, o: [
       ['Bravo! Mr. Ade, bravo!', `u: Shh, you'll wake the dog!
-n: Somebody across the road starts clapping as well.`, { energy: 9, love: 2 }, T.h],
+n: Somebody across the road starts clapping as well.`, { energy: 9, love: 2 }, T.h, 'bravo'],
       ['Play it again!', `u: Again? I'm sweating!
 m: Once more!
-u: Once! Then I'm taking my tablets and going to bed!`, { energy: 8 }, T.c],
+u: Once! Then I'm taking my tablets and going to bed!`, { energy: 8 }, T.c, 'bravo'],
       ['~Sit back and listen.', `u: Are you still there?
 m: Yeah. I'm still here.
-u: Good. Good.`, { energy: 10 }, T.s]] }
+u: Good. Good.`, { energy: 10 }, T.s, 'bravo']] }
   ],
   train: [
     { a: `m: Where's the clock?
@@ -938,13 +938,13 @@ m: What happened to no clocks?
 w: I wrote to him. He wrote back, a proper letter, four pages. He doesn't even remember the punch. He remembers I went over after and helped him with his gloves. I don't remember that at all.`, o: [
       ['Are you going to go and see him?', `w: There's a train on the ninth.
 m: You should go.
-w: I've booked it. I've been standing here thinking who's going to hold your feet.`, { fit: 5, love: 1 }, T.h],
+w: I've booked it. I've been standing here thinking who's going to hold your feet.`, { fit: 5, love: 1 }, T.h, 'ninth'],
       ['It\'s five minutes fast, Dara.', `w: I know.
 m: Do you want me to fix it?
-w: Leave it. It gets people here on time.`, { fit: 5 }, T.c],
+w: Leave it. It gets people here on time.`, { fit: 5 }, T.c, 'ninth'],
       ['So now I can see when we\'re done.', `w: You can look.
 m: And?
-w: And then you do another five.`, { fit: 6 }, T.f]] }
+w: And then you do another five.`, { fit: 6 }, T.f, 'ninth']] }
   ],
   home: [
     { a: `w: You know he doesn't watch?
@@ -979,7 +979,7 @@ d: It's good for the legs.`, { fam: 14 }, T.h, 'taxi'],
 m: Drive it.
 d: My knees are finished.
 d: What color?
-w: Don't you dare.`, { fam: 9 }, T.c, 'taxi'],
+w: Don't you dare.`, { fam: 9 }, T.c, 'newtaxi'],
       ['Was it worth it?', `d: Ask me when the season's finished.
 m: Dad!
 d: You're doing all right. You lift too early in the rain, but you're doing all right.`, { fam: 11 }, T.f, 'taxi']] },
@@ -1078,13 +1078,32 @@ w: Okay. This is so weird. So you go in deeper than you think.`, { love: 4, kid:
 // ---------- when the story has been told, there is still today ----------
 export const TODAY = {
   sim: [
+    { a: `w: The new tire model came in this morning.
+m: Is it better?
+w: It's different. Don't tell me what you think until you've done ten laps.`, o: [
+      ['It feels slower.', `w: It's two tenths quicker. That's why I said ten laps.`, { sim: .2 }, T.h],
+      ['What should I look for?', `w: The third lap. That's where the old one lied to us.`, { sim: .3 }, T.c],
+      ['I\'ll do twenty.', `w: Then I'm getting a sandwich.`, { sim: .4, energy: -3 }, T.f]] },
+    { a: `w: Can I ask you about turn four?
+m: At {place}?
+w: You lift there. Every lap, a tiny bit. {mate} doesn't.`, o: [
+      ['Show me {mate}\'s lap.', `w: Here. Watch the throttle. There. That's all it is.`, { sim: .4 }, T.h],
+      ['I don\'t trust the rear there.', `w: Okay. That's useful. I'll tell them, and then you can stop lifting.`, { team: 2 }, T.c],
+      ['I won\'t lift on Sunday.', `w: I'll be looking.`, { sim: .2, fans: 1 }, T.f]] },
+    { a: `w: I'm leaving at five today. My sister's visiting.
+m: I didn't know you had a sister.
+w: I've got three. You've never asked.`, o: [
+      ['What are they like?', `w: Loud. I think that's why I do this.`, { team: 2 }, T.h],
+      ['Then we\'d better start.', `w: Yes. Thank you.`, { sim: .2 }, T.c],
+      ['Go now. I\'ll run it on my own.', `w: You don't know how to turn it on.
+m: No, I don't.`, { team: 2, love: 1 }, T.f]] },
     { a: `w: Do you want the good news or the tire news?
 m: Tires.
 w: They last three laps longer if you're gentle at the start.`, o: [
       ['I\'m never gentle at the start.', `w: I know. I've got a graph of it.`, {}, T.h],
       ['What\'s the good news?', `w: They fixed the coffee machine.`, {}, T.c],
       ['Let me run it again.', `w: Ten minutes. Then I'm pulling the plug out of the wall.`, { energy: -2 }, T.f]] },
-    { a: `w: Marit says hi.
+    { if: (l, t) => t.n > 2, a: `w: Marit says hi.
 m: She actually said hi?
 w: She said, is {me} still overdriving the front. I'm translating.`, o: [
       ['Tell her yes.', `w: I already did.`, { team: 1 }, T.h],
@@ -1093,6 +1112,26 @@ w: She said, is {me} still overdriving the front. I'm translating.`, o: [
 m: So send her the data.`, {}, T.f]] }
   ],
   factory: [
+    { a: `w: Look at this. It came back from the last race like this.
+m: What did I hit?
+w: A stone. This big. Two millimeters to the left and it's in the radiator.`, o: [
+      ['So I was lucky.', `w: We were lucky. You were driving.`, { team: 2 }, T.h],
+      ['Can we put something over it?', `w: I've drawn something. Sixty grams. I'll show it to them tomorrow and they'll say no.
+m: I'll say yes first.`, { team: 4 }, T.c],
+      ['Can I keep the stone?', `w: It's yours. I've put it in a bag with the date on.`, { team: 2, love: 1 }, T.f]] },
+    { a: `w: They want this one by Friday.
+m: Can you do it?
+w: I can do it by Saturday. They know it's Saturday. They just like saying Friday.`, o: [
+      ['What would help?', `w: Another pair of hands. You've got two.`, { build: -.5, energy: -4, team: 3 }, T.h],
+      ['I\'ll tell them it\'s Saturday.', `w: Would you? They'll believe it from you.`, { team: 4 }, T.c],
+      ['Friday would be good, though.', `w: Everybody's a comedian.`, { team: -1 }, T.f]] },
+    { a: `m: Who's that in the photograph?
+w: That's the first car we built here. Eleven of us. We had one drill.
+m: Did it finish?
+w: It finished last. We had a party.`, o: [
+      ['You should have a party when we finish eleventh.', `w: We did. You went home early.`, { team: 3 }, T.h],
+      ['Is the car still here?', `w: Under that sheet. Nobody's allowed to touch it. You can touch it.`, { team: 5 }, T.c],
+      ['We\'re not finishing last any more.', `w: No. But it was a good party.`, { team: 2, fans: 1 }, T.f]] },
     { a: `w: It's ten past three. You know that?
 m: In the morning?
 w: We order food about now. You want something?`, o: [
@@ -1111,6 +1150,19 @@ w: You're good at it.`, { team: 3 }, T.h],
       ['Is it going to break?', `w: Not if you leave it alone.`, { team: 1 }, T.f]] }
   ],
   fans: [
+    { a: `w: This man's come from the coast. Nine hours. Tell him, sir.
+m: Nine hours? Thank you for coming.
+w: He doesn't want a picture. He just wanted to see if you're tall.`, o: [
+      ['Am I?', `w: He says you're all right.`, { love: 3 }, T.h],
+      ['Come and see the garage, sir.', `w: Him? Now? He's holding my sandwich!`, { love: 5, energy: -2 }, T.c],
+      ['Taller than on television.', `w: That's what I said!`, { love: 2, fans: 1 }, T.f]] },
+    { a: `w: They've moved the fence back two meters.
+m: Why?
+w: Safety. Now I have to shout.
+m: You were shouting before.`, o: [
+      ['I\'ll ask them to move it.', `w: Don't make trouble. Ask them nicely.`, { love: 3, stew: -1 }, T.h],
+      ['I\'ll come to your side of it, then.', `w: You can't, there's a rope. He's lifting the rope! Look at this!`, { love: 5, energy: -2 }, T.f],
+      ['It is safer.', `w: I know it's safer. I'm allowed not to like it.`, { love: 1, stew: 1 }, T.c]] },
     { a: `w: Is it true you get lost?
 m: Who told you that?
 w: It was in the paper. My brother read it to me.`, o: [
@@ -1125,6 +1177,27 @@ w: Two laps earlier! I was shouting it!`, o: [
       ['I\'ll listen out for you next time.', `w: I'll bring the megaphone.`, { love: 1 }, T.c]] }
   ],
   sponsors: [
+    { a: `w: I've been asked to get you to say a sentence.
+m: What sentence?
+w: I've written it down. I'm sorry about the word "synergy."`, o: [
+      ['I\'ll say it, but in my own words.', `w: I was rather hoping you'd say that.`, { spons: 5, love: 1 }, T.h],
+      ['Give it here. I\'ll do it in one take.', `w: You've done this before.
+m: Once. It was about shampoo.`, { spons: 6 }, T.c],
+      ['I\'m not saying "synergy," Victor.', `w: No. I don't think I would either.`, { spons: -1, love: 2 }, T.f]] },
+    { a: `w: How are you? I mean apart from the car.
+m: I'm okay. Tired.
+w: I ask because nobody in these meetings ever does, and I've started to notice.`, o: [
+      ['Thank you for asking. How are you?', `w: My knee hurts and my daughter's learning the drums. So, fine.`, { spons: 4, energy: 2 }, T.h],
+      ['I\'d like a month with no airports.', `w: I can't give you a month. I can give you pudding.`, { spons: 3, energy: 2 }, T.c],
+      ['Ask me after Sunday.', `w: I'll write that down and I will.`, { spons: 3 }, T.s]] },
+    { a: `w: The company's had an offer to sponsor a football team instead.
+m: Are they thinking about it?
+w: I told them a football team's got eleven people who might let you down, and you've only got one.`, o: [
+      ['I\'ll try not to let you down.', `w: I know. That's what I told them next.`, { spons: 5 }, T.h],
+      ['What would it take to keep you?', `w: A clean race and a nice photograph. We're quite simple, really.`, { spons: 4 }, T.c],
+      ['Let them have the football.', `w: You don't mean that.
+m: No.
+w: Good. I've already ordered.`, { spons: -1, fans: 1 }, T.f]] },
     { a: `w: What do you actually think about, going past our sign?
 m: Honestly?
 w: Go on. I can take it.`, o: [
@@ -1133,7 +1206,7 @@ m: You're a very good landmark.
 w: I can sell that.`, { spons: 5 }, T.h],
       ['It\'s a bit of a blur, Victor.', `w: An expensive blur.`, { spons: 2 }, T.c],
       ['That it should be bigger.', `w: Now that I can take back to the office.`, { spons: 4 }, T.f]] },
-    { a: `w: Dennis sends his love.
+    { if: (l, t) => t.n > 3, a: `w: Dennis sends his love.
 m: Is he coming on Sunday?
 w: He's bringing his wife, two cousins and a flask.`, o: [
       ['Put them by the garage. I\'ll come and say hello.', `w: He'll never wash that hand.`, { spons: 5 }, T.h],
@@ -1141,6 +1214,29 @@ w: He's bringing his wife, two cousins and a flask.`, o: [
       ['Tell him we\'re going for the win.', `w: I'll tell him. He'll tell the entire golf club.`, { spons: 4 }, T.f]] }
   ],
   mate: [
+    { a: `w: They've put us in rooms next to each other again.
+m: I could hear you on the phone.
+w: I could hear you snoring.`, o: [
+      ['Who were you talking to?', `w: My grandmother. She's the only one who still asks what the food was like.`, { mate: .4 }, T.h],
+      ['I don\'t snore.', `w: I've got a recording.`, { mate: .2, love: 1 }, T.f],
+      ['I\'ll ask for another room.', `w: No, leave it. I like knowing somebody's there.`, { mate: .3 }, T.c]] },
+    { a: `w: Did you change your brake balance on Friday?
+m: Why?
+w: Because I've been trying to work out where you found those two tenths, and it's that or you're a better driver than me.`, o: [
+      ['Two clicks forward. Try it.', `w: You're just going to tell me?
+m: You'd have found it by Sunday.
+w: I'd have found it by Tuesday. Thanks.`, { mate: .6, team: 3 }, T.h],
+      ['It\'s in the data. Go and look.', `w: I did look. There's a lot of data.`, { mate: .1 }, T.c],
+      ['It isn\'t the brakes.', `w: Right. Okay. Good. Great.`, { mate: -.2, fans: 1 }, T.f]] },
+    { a: `w: I nearly rang you on Sunday night.
+m: Why didn't you?
+w: It was two in the morning. I just couldn't stop thinking about the start.`, o: [
+      ['Ring me next time. I was awake as well.', `w: Were you?
+m: I was thinking about the start.`, { mate: .6 }, T.h],
+      ['What about it?', `w: I left you no room. I didn't know if you knew.
+m: I knew.
+w: Okay. Sorry.`, { mate: .5 }, T.c],
+      ['I sleep fine.', `w: Nobody sleeps fine.`, { mate: -.1 }, T.s]] },
     { a: `w: Catch.
 m: What is it?
 w: Last orange. It was that or the weird pear.`, o: [
@@ -1158,7 +1254,20 @@ m: Lawnmowers. Anything.
 w: I'd beat you on a lawnmower.`, { mate: .3 }, T.f]] }
   ],
   rest: [
-    { a: `w: Are you busy?
+    { a: `n: It's raining. Somebody's left their washing out on the balcony across the road.
+u: Is that yours?
+m: No! Is it yours?
+u: It's nobody's! I've rung all the bells!`, o: [
+      ['I\'ll go down and get it.', `u: Take the umbrella by the door! It's mine! Bring it back!`, { energy: 2, love: 1 }, T.h],
+      ['It\'ll dry.', `u: That's what my wife used to say!`, { energy: 4 }, T.c],
+      ['~Sit and listen to the rain.', `n: The saxophone starts again, very quietly.`, { energy: 6 }, T.s]] },
+    { a: `n: Your phone rings four times. You turn it over so you can't see it.
+m: Not tonight.
+n: It stops. The street's quiet.`, o: [
+      ['Leave it there until morning.', `n: You sleep for nine hours.`, { energy: 7 }, T.s],
+      ['Check it once.', `n: It was your mum. She wanted to know if you'd eaten.`, { energy: 2, fam: 3 }, T.h],
+      ['Turn it off.', `n: It makes the little noise it makes, and then nothing.`, { energy: 6 }, T.c]] },
+    { if: (l, t) => t.n > 3, a: `w: Are you busy?
 m: Does it look like it?
 w: No. That's why I came down. I've started a new one. It's got sharps in it.`, o: [
       ['Play it for me.', `w: It's not ready.
@@ -1168,7 +1277,7 @@ w: You laughed at the last one.`, { energy: 3 }, T.h],
 m: That's terrible.
 w: You've got cheese on your sleeve.`, { energy: 3 }, T.c],
       ['Sit down a minute first.', `w: I'll get the other chair.`, { energy: 4 }, T.s]] },
-    { a: `u: Are you watering that plant?
+    { if: (l, t) => t.n > 1, a: `u: Are you watering that plant?
 m: I watered it yesterday!
 u: You watered it on Sunday! I can see it from here!`, o: [
       ['Do you want it?', `u: Put it by my door! You can have it back when it's alive!`, { energy: 3 }, T.h],
@@ -1176,6 +1285,27 @@ u: You watered it on Sunday! I can see it from here!`, o: [
       ['Goodnight, Mr. Ade!', `u: It's seven o'clock!`, { energy: 4 }, T.s]] }
   ],
   train: [
+    { a: `w: You favor your left.
+m: Do I?
+w: Right leg does the brake, left leg does nothing. So you walk like this.
+m: I don't walk like that.`, o: [
+      ['How do I fix it?', `w: One leg at a time. You'll hate it.`, { fit: 3 }, T.h],
+      ['Nobody\'s ever noticed.', `w: Nobody's ever had to keep you in one piece.`, { fit: 2 }, T.c],
+      ['As long as the right one works.', `w: It works until the left hip goes. Then nothing works.`, { fit: 2 }, T.f]] },
+    { a: `w: Put your hand in there.
+m: That's ice.
+w: Three minutes. Talk to me. What did you have for breakfast?`, o: [
+      ['Eggs. Toast. This really hurts.', `w: How many eggs?
+m: Two.
+w: Good. Two minutes.`, { fit: 3 }, T.h],
+      ['Why are we doing this?', `w: So when the car's on fire you can still find the buckle.`, { fit: 3 }, T.c],
+      ['I can do four.', `w: I didn't ask for four. Three.`, { fit: 3, love: 1 }, T.f]] },
+    { a: `w: I watched your last stint. You were holding your breath in the corners.
+m: I do that?
+w: Every fast one. By the end you'd been under water for about nine minutes.`, o: [
+      ['Teach me not to.', `w: Hum. I'm serious. You can't hum and hold your breath.`, { fit: 4 }, T.h],
+      ['It helps me concentrate.', `w: It helps you faint.`, { fit: 2 }, T.c],
+      ['Nine minutes is pretty good.', `w: Don't be proud of it.`, { fit: 2, love: 1 }, T.f]] },
     { a: `m: What are you writing?
 w: Numbers.
 m: Are they good numbers?
@@ -1195,6 +1325,33 @@ w: Every day's leg day. It's my birthday.`, o: [
       ['So do we finish early?', `w: No. It means I pick the music.`, { fit: 2 }, T.c]] }
   ],
   home: [
+    { a: `w: Your father's made a stool.
+d: It's only a stool.
+w: It's got four different legs.
+d: They're the same length.`, o: [
+      ['Can I have it?', `d: What for?
+m: To sit on, Dad.
+d: I'll sand it first.`, { fam: 7 }, T.h],
+      ['Who\'s it for?', `d: Whoever comes.
+w: He means you.`, { fam: 6 }, T.c],
+      ['Is it safe?', `d: Sit on it.
+m: It's wobbling.
+d: The floor's wobbling.`, { fam: 5 }, T.f]] },
+    { a: `w: The boy next door wants to be a driver now.
+m: How old is he?
+w: Six. He's tied a cushion to his head. I told his mother it's your fault.`, o: [
+      ['I\'ll go and say hello.', `w: Take him something. Not sweets. His mother's had enough.`, { fam: 5, love: 2 }, T.h],
+      ['Tell her I\'m sorry.', `w: I did. She said at least he's sitting down.`, { fam: 4 }, T.c],
+      ['Is he quick?', `d: He's late on the brakes.`, { fam: 5 }, T.f]] },
+    { a: `w: You can help me with these beans.
+m: How do I do it?
+w: You've done it a thousand times. Like that. Pull the string off.
+m: I'd forgotten.`, o: [
+      ['It\'s nice, this.', `w: It's beans.
+m: I know.
+w: Okay. Pull your chair in.`, { fam: 7, energy: 4 }, T.h],
+      ['Is Dad not helping?', `d: I grew them.`, { fam: 5, energy: 2 }, T.c],
+      ['What\'s the news from everybody?', `w: How long have you got? Your cousin's moved again. Start with that bowl.`, { fam: 6, energy: 2 }, T.s]] },
     { a: `w: Are you eating? When you're away?
 m: Mum.
 w: It's a question.`, o: [
@@ -1218,6 +1375,29 @@ d: Good. I'll rub it out.`, { fam: 5 }, T.f],
 w: He's got six.`, { fam: 6 }, T.c]] }
   ],
   kids: [
+    { a: `w: Everyone at my school thinks I'm lying.
+m: About what?
+w: About knowing you.`, o: [
+      ['Give me your phone. What\'s their group called?', `w: It's called, um. It's got a rude name. Just say hi.`, { love: 3, kid: 1 }, T.h],
+      ['Does it matter what they think?', `w: No. A bit. Yes.`, { kid: 2 }, T.c],
+      ['Win something, then they\'ll believe you.', `w: That's what my dad said.`, { kid: 2 }, T.f]] },
+    { a: `w: What do you do when someone's faster than you and it's not the kart?
+m: Who is it?
+w: I don't want to say. He's here.`, o: [
+      ['Follow him for three laps and look.', `w: At what?
+m: Where he stops looking at the corner and starts looking at the exit.
+w: Oh. Okay. That's a real answer.`, { kid: 4 }, T.h],
+      ['Ask him.', `w: Ask him?
+m: People like being asked.`, { kid: 3, love: 1 }, T.c],
+      ['Get annoyed. Then get faster.', `w: I've done the first part.`, { kid: 2 }, T.f]] },
+    { a: `w: I made you something. It's a sticker. It's got your number on.
+m: Where should I put it?
+w: You don't have to put it anywhere.`, o: [
+      ['On the car. Where nobody can see it but me.', `w: On the actual car?
+m: On the actual car.
+w: Okay. I'm going to go and tell my mum. I'll be back.`, { love: 4, kid: 2 }, T.h],
+      ['On my helmet case.', `w: That's good. That's better than the fridge.`, { love: 2, kid: 1 }, T.c],
+      ['How much do these weigh?', `w: I weighed it! Point two!`, { kid: 2 }, T.f]] },
     { a: `w: What were you like when you were my age?
 m: Loud.
 w: Like, good loud?`, o: [
@@ -1278,3 +1458,95 @@ d: Why? I got a kart for it.`
 // turns a block into lines: [who, text, movement]
 export const read = (s, v = {}) => !s ? [] : s.trim().split('\n').map(l => { const m = l.trim().match(/^([a-z])(?:\((\w+)\))?: (.+)$/); return [m[1] === 'm' ? 'me' : m[1], fill(m[3], v), m[2]]; });
 export const fill = (s, v) => s.replace(/\{(\w+)\}/g, (a, k) => v[k] ?? a);
+
+// ---------- the people who came after ----------
+// Tobi stands at the gate while Remi is away. He does things his own way.
+export const TOBI = {
+  first: `w: Hi. Hello. I'm not taking her spot, I'm just standing in it.
+m: Remi's spot?
+w: She told me. She told me four times. I'm Tobi. I'm meant to shout when you come out, but I'm not very good at it.`,
+  hello: [`w: I shouted. Did you hear it?
+m: No.
+w: Okay. I'll work on it.`, `w: I've made a list. So nobody gets missed.
+m: That's a good idea.
+w: It was Remi's idea. She sent it to me.`, `w: They're very well behaved today.
+m: How did you manage that?
+w: I said please.`],
+  seen: {
+    win: `w: You won. I didn't know what to do with my arms.
+m: What did you do?
+w: I hugged a policeman.`, podium: `w: Third step, second step, it all counts, doesn't it?
+m: It does.
+w: My mum's got a photo of the television.`, climb: `w: I lost count of how many you passed.
+m: So did I.
+w: The lady next to me didn't. She's got it written down.`, drop: `w: It wasn't very good, was it?
+m: No. It wasn't.
+w: Okay. Most of them are still here, though. Look.`, dnf: `w: We waited for an hour after. To see if you'd come out.
+m: I didn't know. I'm sorry.
+w: It's fine. Somebody had biscuits.` },
+  today: [
+    { a: `w: Remi rang. She asked if the tape on the fence is holding.
+m: Is it?
+w: It's raining, and I've been holding it since ten.`, o: [
+      ['Go and get warm. I\'ll hold it for a bit.', `w: You can't hold it, you're, okay. Okay. Five minutes.`, { love: 5, energy: -3 }, T.h],
+      ['I\'ll find you some better tape.', `w: She said you'd say that. She said get the silver one.`, { love: 3 }, T.c],
+      ['Tell her it\'s fine.', `w: She'll ask for a picture.`, { love: 1 }, T.f]] },
+    { a: `w: Can I ask you something? Do you get nervous, coming out here?
+m: Here? A bit.
+w: Me too. And I'm only holding the pens.`, o: [
+      ['What are you nervous about?', `w: That I'll get somebody's name wrong. They tell me and then it goes.`, { love: 3 }, T.h],
+      ['It gets easier.', `w: Does it?
+m: No. But you get used to it.`, { love: 2 }, T.c],
+      ['You\'re doing fine, Tobi.', `w: You remembered my name.`, { love: 4 }, T.s]] },
+    { a: `w: Two people got engaged in the queue.
+m: Today?
+w: About ten minutes ago. They asked if you'd sign the box.`, o: [
+      ['Where are they?', `w: There. With the balloons. I don't know where they got the balloons.`, { love: 5, fans: 1 }, T.h],
+      ['Get them some cake from hospitality.', `w: Am I allowed in hospitality?
+m: You are now.`, { love: 4 }, T.c],
+      ['In my queue? They must be bored.', `w: It is quite a long queue.`, { love: 2 }, T.f]] }]
+};
+// Bola has Kunle's bench. She came from boats and she says what she thinks, eventually.
+export const BENCH = {
+  seen: {
+    win: `w: Well done.
+m: Thank you, Bola.
+w: I cried. I don't know why I'm telling you that.`, podium: `w: The floor held up.
+m: The floor was brilliant.
+w: I'll tell it.`, climb: `w: P{grid} to P{pos}, and nothing came back broken. Did you do that on purpose?
+m: I tried to.
+w: Keep trying.`, drop: `w: I've been through the car. There's nothing wrong with it.
+m: No. It was me.
+w: Okay. I'd rather know. Otherwise I take it apart again.`, dnf: `w: I've kept the pieces in order. In case you want to see what went first.
+m: What went first?
+w: The left front. He did warn me.` },
+  hello: [`w: Evening. I'm nearly done with this one.
+m: Take your time.
+w: I am taking my time. That's why it's nearly done.`, `w: You can sit on that. Not that.
+m: What's wrong with that one?
+w: It's glued.`],
+  today: [
+    { a: `w: Can I change something?
+m: What?
+w: The way he laid out the tools. It's all right if you're two meters tall. I'm not.`, o: [
+      ['It\'s your bench. Change it.', `w: I thought you'd want it left alone. Because of him.
+m: He'd say the same.
+w: He did, actually. I rang him.`, { team: 6 }, T.h],
+      ['What do the others say?', `w: Ify's already moved hers.`, { team: 3 }, T.c],
+      ['Will it make you quicker?', `w: By a day a month. I worked it out.`, { team: 4, build: -.5 }, T.f]] },
+    { a: `w: I used to build boats.
+m: Is it very different?
+w: Nobody rings you in the middle of the night to ask if a boat's going to be quicker on Sunday.`, o: [
+      ['Do you miss it?', `w: I miss the smell. This smells like a dentist.`, { team: 3 }, T.h],
+      ['What did you learn from it?', `w: Water always finds the hole. So does air. Give me that lamp.`, { team: 4 }, T.c],
+      ['So is it?', `w: Is it what?
+m: Going to be quicker on Sunday.
+w: Yes. A little bit.`, { team: 3, fans: 1 }, T.f]] },
+    { a: `w: Somebody left me a note. In the third drawer. "Lift, then pull."
+m: That's Kunle.
+w: I've been fighting that drawer for two weeks. He could have said.`, o: [
+      ['He probably thought you\'d find it.', `w: I did find it. Just now. After two weeks.`, { team: 3 }, T.h],
+      ['Leave one for the next person.', `w: I'm not going anywhere.
+m: Good.`, { team: 5 }, T.c],
+      ['I\'ll get you a new drawer.', `w: Don't you dare. I've learned it now.`, { team: 3 }, T.f]] }]
+};

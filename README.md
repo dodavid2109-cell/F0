@@ -23,6 +23,7 @@ Then go to http://localhost:8000. Opening `index.html` directly will not work, b
 | `js/asks.js`, `js/room.js` | Press conferences |
 | `js/story.js`, `js/scenes.js`, `js/sets.js` | Days off: the people, the playable scenes and the places |
 | `js/lines.js` | Everything said in those scenes |
+| `js/threads.js`, `js/arcs.js` | Stories that carry on after a choice, until they end |
 | `js/grounds.js`, `js/site.js`, `js/paddock.js` | The paddock model and its screens |
 | `js/crowd.js` | Crowds of real figures, drawn in a few calls |
 | `js/world.js`, `js/garages.js` | The circuits, the stands and the pit lane |

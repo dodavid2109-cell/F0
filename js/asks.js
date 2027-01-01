@@ -4,7 +4,7 @@ import { OUTLETS } from './words.js';
 import { FIELD } from './sim.js';
 import { Mind, fam, TONE, cap } from './mind.js';
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), F = (tone, t, fx, x = {}) => ({ tone, t, fx, ...x });
-export const FACE = { wire: 'm9', post: 'f9', daily: 'f2', radio: 'm8', ledger: 'f16' }, PR = 'Ngozi Bello';
+export const FACE = { wire: 'm16', post: 'f9', daily: 'f5', radio: 'm8', ledger: 'f16' }, PR = 'Temi Alade';
 // what an answer usually does, by subject. order: honest, calm, fire, silent
 const FX = { race: [{ love: 2, press: 2 }, { team: 2 }, { fans: 2, love: -1 }, { press: -2 }], rival: [{ love: 2, press: 1 }, { press: 1 }, { fans: 2.5, love: -1 }, { press: -1 }], mate: [{ mate: .35, love: 1 }, { mate: .1, team: 2 }, { mate: -.5, fans: 1.5 }, { press: -1 }], self: [{ love: 3, press: 2 }, { press: 1 }, { fans: 2 }, { press: -2 }], team: [{ team: 1, press: 2 }, { team: 4 }, { team: -7, fans: 1.5 }, { press: -2 }], title: [{ love: 2, fans: 1 }, { team: 2 }, { fans: 2.5, love: -1 }, { press: -1 }], trouble: [{ love: 3, press: 4, stew: 2 }, { press: 1 }, { fans: 2, press: -3, stew: -3 }, { press: -4 }], future: [{ press: 3, team: -2 }, { team: 2 }, { team: 3, love: 1 }, { press: -2, team: -1 }], place: [{ love: 1, press: 1 }, { team: 1 }, { fans: 1.5 }, { press: -1 }], sport: [{ love: 2, stew: -1 }, { stew: 2 }, { fans: 2, stew: -4 }, { press: -1 }], vow: [{ love: 3, press: 4 }, { press: 1 }, { fans: 2, press: -2 }, { press: -4, love: -1 }], life: [{ love: 4 }, { love: 1 }, { fans: 1.5 }, { press: -1 }] };
 // every fact, and what somebody might ask about it: [friendly, sharp, gossip], then the four ways to answer
