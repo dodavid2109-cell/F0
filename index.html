@@ -5,26 +5,24 @@
 <meta name="description" content="Design a car, tune it and race it. A 3D open-wheel racing game with 48 circuits, a living championship and a career that remembers what you did.">
 <link rel="canonical" href="https://f-zero.daviddavid.world/">
 <meta property="og:type" content="website"><meta property="og:title" content="Formula0"><meta property="og:description" content="Design it. Tune it. Race it."><meta property="og:url" content="https://f-zero.daviddavid.world/"><meta property="og:image" content="https://f-zero.daviddavid.world/icons/share.jpg"><meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#e3e6e4"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Formula0"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0d1115"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Formula0"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png" type="image/png"><link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="preload" href="fonts/anybody.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="menu.css">
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <link rel="preload" as="fetch" crossorigin href="models/car.bin"><link rel="modulepreload" href="lib/three.module.min.js"><link rel="modulepreload" href="lib/three.core.min.js">
 </head><body class="menu">
-<div id="back" aria-hidden="true"><span></span></div>
 <canvas id="view" aria-label="3D view"></canvas>
 
 <main id="menu" hidden>
-  <header><button id="homeb" class="mark" aria-label="Home screen">FORMULA<i>0</i></button><span id="crumb"></span><button id="gear" class="round" aria-label="Settings"><svg viewBox="0 0 20 20"><path d="M3 6h14M3 14h14"/><circle cx="7" cy="6" r="2.2"/><circle cx="13" cy="14" r="2.2"/></svg></button></header>
-  <div id="place"></div>
-  <div id="spec"></div>
+  <nav id="rail" aria-label="Sections"></nav>
+  <header><div id="sub" class="tabs" role="tablist"></div><div id="crumb"></div><button id="gear2" data-gear aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7.500h16M4 16.500h16M7.500 5v5M16.500 14v5"/></svg></button></header>
+  <button id="gorace" class="cut"></button>
+  <div id="stage"><div id="where"></div><div id="viewsw" class="tabs" hidden></div><div id="airkey" hidden><span>Pulls</span><i></i><span>Pushes</span><em></em></div><div id="spec"></div></div>
+  <div id="daycard" hidden></div>
+  <section id="dock"><div id="held"><span id="heldt"></span><button id="gquit">Quit race</button></div><div id="strip"></div></section>
   <div id="grab" hidden><button aria-label="Drag to shape this part"></button><span></span></div>
-  <div id="viewsw" class="tabs" hidden></div>
-  <div id="airkey" hidden><span>Pulls</span><i></i><span>Pushes</span><em></em></div>
   <div id="pins" hidden></div>
-  <section id="dock"><div id="held"><span id="heldt"></span><button id="gquit">Quit race</button></div><div id="sub" class="tabs"></div><div id="strip"></div></section>
-  <footer><nav id="tabs" class="tabs"></nav><button id="gorace" class="cut">Race</button></footer>
 </main>
 
 <section id="front" hidden></section>

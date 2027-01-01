@@ -1,6 +1,6 @@
 // The paddock itself: ground, buildings and everything that stands still. grounds.js moves the camera and the people around in it.
 import * as THREE from 'three';
-import { Kit, Signs, inkOn } from './build.js';
+import { Kit, Signs, inkOn, mats } from './build.js';
 import { brandOf } from './letter.js';
 import { transporter, van } from './vehicles.js';
 import { roadCar } from './kit.js';
@@ -58,13 +58,17 @@ export const shutter = (K, w, h, x, y, z, c) => { K.box(w, h, .05, c, x, y, z); 
 export const shelf = (K, x, z, w, h, c) => { K.box(w, h, .34, '#d7dadb', x, .02, z); for (let i = 0; i < 4; i++) K.box(w - .06, .015, .02, '#8a9094', x, .02 + h * (i + 1) / 5, z + .175); K.box(w, .04, .36, c, x, h, z); };
 
 // ---------- the whole site ----------
+// the model is seen in the evening: lit windows, and a pool of light under every lamp
+let EV, pool9; const evening = () => EV ||= (() => { const M = { ...mats() }, g = M.glass = M.glass.clone(); g.emissive = new THREE.Color('#ffb66b'); g.emissiveIntensity = .62; g.userData.hold = 1; return M; })();
+const pool = () => pool9 ||= (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,205,140,.62)'); g.addColorStop(.45, 'rgba(255,190,120,.20)'); g.addColorStop(1, 'rgba(255,190,120,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -3 }); })();
 export function site(k, rivals, T, big) {
   const R = new THREE.Group(), K = new Kit(), S = new Signs(2048, 1024), [c0, c1, c2] = k.col, sgn = (t, bg, fg, w, h, x, y, z, ry = 0, rx = 0, o = {}) => S.add(t, bg, fg, w, h, x, y, z, ry, rx, { ...o, m: K.M.at(-1).clone() }); K.edges = false;
   // the board: card on three sheets of ply
   K.box(66, .5, 54, '#dedad1', 0, -.5, 0); K.box(67, .5, 55, '#d8bf94', 0, -1.02, 0); K.box(68.2, .5, 56.2, '#cbb083', 0, -1.54, 0); K.box(69.4, .5, 57.4, '#bd9f70', 0, -2.06, 0);
   pits(K, sgn, k, rivals, T); trackside(K, sgn, k); tower(K, sgn, c2); trophies(K, sgn, k); row(K, sgn, k, rivals, T); motorhome(K, sgn, k); post(K, sgn, k); press(K, sgn, k); factory(K, sgn, k); simulator(K, sgn, c2); gym(K, sgn); hospitality(K, sgn, k); cafe(K, sgn); gate(K, sgn, k); karts(K, sgn, k); home(K, k);
   for (const [x, z, r] of [[-28, 3.4, M], [-19.2, 3.4, M], [5.2, 3.5, M], [15.6, 3.4, M], [-10, -.2, 0], [27.8, 3.3, M], [-20, 14.2, M], [-6, 14.3, M], [5, 14.3, M], [13.6, 14.3, M]]) lamp(K, x, z, 3.3, r);
-  K.build(R); S.build(R);
+  K.build(R, evening()); S.build(R);
+  { const P = [[-28, 3.4], [-19.2, 3.4], [5.2, 3.5], [15.6, 3.4], [-10, .6], [27.8, 3.3], [-20, 13.6], [-6, 13.7], [5, 13.7], [13.6, 13.7], [0.5, -5.4], [-1, 20], [23.5, 9.6], [-25.5, 22.4]], g = new THREE.PlaneGeometry(7.5, 7.5).rotateX(-Math.PI / 2), q = new THREE.InstancedMesh(g, pool(), P.length), m = new THREE.Matrix4(); P.forEach(([x, z], i) => q.setMatrixAt(i, m.makeTranslation(x, .045, z))); q.userData.own = 0; R.add(q); }
   // parked cars and the family taxi: the game's own road cars
   const cm = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .34, metalness: .15 }), put = (n, col, x, z, ry, s = .74) => { const m = new THREE.Mesh(roadCar(n, col), cm); m.position.set(x, .03, z); m.rotation.y = ry; m.scale.setScalar(s); m.castShadow = true; m.receiveShadow = true; R.add(m); return m; }; put('suv', '#24292e', 29.2, 12.4, .05); put('suv', '#c9cbca', 31.2, 12.5, 0); if (k.taxi || k.house) put('taxi', '#f0b400', -20.4, 22.6, 0, .72);
   // trees
