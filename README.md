@@ -25,6 +25,7 @@ Then go to http://localhost:8000. Opening `index.html` directly will not work, b
 | `js/lines.js` | Everything said in those scenes |
 | `js/threads.js`, `js/arcs.js` | Stories that carry on after a choice, until they end |
 | `js/desk.js`, `menu.css` | The pages between races and how they look: today, messages, news, stories, people, the race weekend |
+| `js/hall.js` | The dark floor the car stands on, the ring of days around it, and the lines that tie a label to a part |
 | `js/grounds.js`, `js/site.js`, `js/paddock.js` | The paddock model and its screens |
 | `js/crowd.js` | Crowds of real figures, drawn in a few calls |
 | `js/world.js`, `js/garages.js` | The circuits, the stands and the pit lane |
