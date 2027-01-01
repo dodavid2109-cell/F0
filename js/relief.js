@@ -8,7 +8,7 @@ const TYPE = (px, w = 400) => `${w} ${px}px F0, sans-serif`, TAG = [], tag = n =
 const FLAG = 3, flag = (a, b) => { const c = canvas(8), x = c.getContext('2d'), f = TYPE(12.5); x.font = f; const w1 = x.measureText(a).width, w = Math.ceil(w1 + (b ? x.measureText(b).width + 8 : 0) + 12), h = 44; c.width = (w + 2) * FLAG; c.height = h * FLAG; x.scale(FLAG, FLAG); x.strokeStyle = 'rgba(238,242,243,.7)'; x.lineWidth = .8; x.beginPath(); x.moveTo(1, h); x.lineTo(1, 3); x.stroke(); x.font = f; x.shadowColor = DARK; x.shadowBlur = 10; for (let i = 0; i < 3; i++) { x.fillStyle = '#9ba5aa'; x.fillText(a, 7, 13); if (b) { x.fillStyle = '#eef2f3'; x.fillText(b, 7 + w1 + 8, 13); } }
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex(c, 1), transparent: true, depthTest: false, depthWrite: false, toneMapped: false, fog: false })); s.center.set(1 / (w + 2), 0); s.userData = { w: w + 2, h }; s.renderOrder = 9; return s; };
 const undelta = a => { const o = new Float32Array(a.length); let x = 0, z = 0; for (let i = 0; i < a.length; i += 2) { o[i] = (x += a[i]) / 2; o[i + 1] = (z += a[i + 1]) / 2; } return o; };
-const maps = {}, fetchMap = k => maps[k] ||= fetch(`maps/${k}.json`).then(r => r.ok ? r.json() : null).catch(() => { delete maps[k]; return null; });
+const maps = {}; export const fetchMap = k => maps[k] ||= fetch(`maps/${k}.json`).then(r => r.ok ? r.json() : null).catch(() => { delete maps[k]; return null; });
 
 const GROUND = `
   float wat = texture2D(uMask, vMapUv).r, near = texture2D(uMask, vMapUv).g; vec2 P = vP.xz; float rr = length(P) / uR; if (rr > 1.) discard;`;

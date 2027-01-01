@@ -29,6 +29,7 @@ Then go to http://localhost:8000. Opening `index.html` directly will not work, b
 | `js/grounds.js`, `js/site.js`, `js/paddock.js` | The paddock model and its screens |
 | `js/crowd.js` | Crowds of real figures, drawn in a few calls |
 | `js/world.js`, `js/garages.js` | The circuits, the stands and the pit lane |
+| `js/place.js` | The real place around a circuit: land heights, water, woods, streets, buildings and trees from the map data in `maps/` |
 | `js/build.js`, `js/vehicles.js` | The small modeling kit behind the buildings and vehicles |
 | `js/book.js` | Records, season by season |
 | `heads/`, `bodies/` | Faces, outfits, crowds and recorded movement, one small file each |
