@@ -15,7 +15,7 @@ export class Engineer {
     case 'red': return S(['Red flag. Slow right down. Are you all right?'], ['Red flag. Slow right down.']);
     case 'regrid': return S([`We go again from P${R.player.pos}. Same as before, head clear.`], [`Standing start. You are P${R.player.pos}.`]);
     case 'rivalfuel': { const d = c.pos - R.player.pos; if (this.o.trust < 30 || d > 2 || d < -4) return null; return d < 0 ? S([`${this.nm(c)} ahead is short on fuel. They have to lift. Be patient, then take it.`], [`${this.nm(c)} is saving fuel. Expect an early lift.`]) : `${this.nm(c)} behind is saving fuel. That buys you time.`; }
-    case 'slip': return R.player.pos - c.pos === 1 && R.gap(R.player, c) < 1.2 ? S([`${this.nm(c)} has run wide. Go, go.`], [`${this.nm(c)} has run wide. Take it.`], ['Mistake ahead.']) : null;
+    case 'slip': { const g = R.gap(R.player, c); return R.player.pos - c.pos === 1 && g < 1.5 ? `${this.nm(c)} is ${T1(g)} ahead and coming back to you.` : null; }
     case 'rivaldry': return `${this.nm(c)} has run dry. Watch for a slow car.`;
     case 'gain': return e.pit ? null : S(['Beautiful. Lovely work.', 'Yes! Head down, next one.', 'That is why I took this job.'], ['Good move.', 'Nice. P' + e.pos + '.'], ['P' + e.pos + '.']);
     case 'lose': return e.pit ? null : S(['Forget it. We have pace. Come back at them.'], ['P' + e.pos + '. Stay calm.'], ['Lost the place.']);
