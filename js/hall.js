@@ -4,7 +4,7 @@ import { dnum, mname } from './life.js';
 const STEP = 2 * Math.PI / 180, N = 1536;
 export class Hall {
   constructor(r, scene, q) {
-    this.r = r; this.scene = scene; const z = q ? 1024 : 576; this.rt = new THREE.WebGLRenderTarget(z, z, { type: THREE.HalfFloatType, samples: q ? 4 : 0 }); this.c2 = new THREE.PerspectiveCamera(); this.c2.matrixAutoUpdate = this.c2.matrixWorldAutoUpdate = false; this.on = true; this.turn = 0;
+    this.r = r; this.scene = scene; this.hi = q; const z = q ? 1024 : 576; this.rt = new THREE.WebGLRenderTarget(z, z, { type: THREE.HalfFloatType, samples: q ? 4 : 0 }); this.c2 = new THREE.PerspectiveCamera(); this.c2.matrixAutoUpdate = this.c2.matrixWorldAutoUpdate = false; this.on = true; this.turn = 0;
     this.mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor, uniforms: { tR: { value: this.rt.texture }, uM: { value: new THREE.Matrix4() }, uK: { value: .40 }, uS: { value: 1 } },
       vertexShader: 'varying vec4 vP;varying vec3 wP;uniform mat4 uM;void main(){vec4 w=modelMatrix*vec4(position,1.);wP=w.xyz;vP=uM*w;gl_Position=projectionMatrix*viewMatrix*w;}',
       fragmentShader: `uniform sampler2D tR;uniform float uK,uS;varying vec4 vP;varying vec3 wP;
@@ -23,6 +23,7 @@ export class Hall {
   look(scale, yaw) { this.size = scale; this.yaw = yaw; }
   tick(dt) { this.turn *= Math.exp(-dt * 4.2); const s = this.now = (this.now ?? this.size ?? 1) + ((this.size ?? 1) - (this.now ?? 1)) * (1 - Math.exp(-dt * 6)); this.mat.uniforms.uS.value = s; this.dial.scale.set(s, 1, s); this.dial.rotation.y = (this.yaw || 0) + this.turn; }
   draw(cam) { // the same view from under the floor, drawn small
+    if (!this.hi && (this.n = (this.n || 0) + 1) & 1) return; // a phone draws the reflection every other frame
     const c = this.c2, e = cam.matrixWorld.elements, E = c.matrixWorld.elements; for (const [i, s] of [[0, -1], [4, 1], [8, 1]]) { E[i] = e[i] * s; E[i + 1] = -e[i + 1] * s; E[i + 2] = e[i + 2] * s; E[i + 3] = 0; } E[12] = e[12]; E[13] = -e[13]; E[14] = e[14]; E[15] = 1; c.matrixWorldInverse.copy(c.matrixWorld).invert(); c.projectionMatrix.copy(cam.projectionMatrix); c.projectionMatrix.elements[8] *= -1; c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); c.layers.mask = cam.layers.mask;
     this.mat.uniforms.uM.value.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse); const r = this.r, tm = r.toneMapping, sh = r.shadowMap.autoUpdate; this.root.visible = false; r.toneMapping = THREE.NoToneMapping; r.shadowMap.autoUpdate = false; r.setRenderTarget(this.rt); r.setClearColor(0, 0); r.clear(); r.render(this.scene, c); r.setRenderTarget(null); r.toneMapping = tm; r.shadowMap.autoUpdate = sh; this.root.visible = true; }
 }
